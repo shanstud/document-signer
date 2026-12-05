@@ -31,7 +31,8 @@ The same privacy-first model — everything happens on your device:
 This app was built privacy-first:
 
 - Your documents are processed **entirely on your device** and are **never uploaded** — there is no document server and no database.
-- The app itself **collects nothing**: no accounts, no sign-ups, no document storage.
+- No accounts, no sign-ups, no document storage.
+- **Anonymous usage totals only:** the page sends a simple visit/download ping to a public counter (Abacus) so we can tell if anyone is using it. No document, signature, name, file, cookie or personal data is ever sent. Read the totals yourself: [visits](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/visits) · [downloads](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/downloads) · [signed downloads](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/signed-downloads)
 - The PDF engine runs from code embedded in the page itself; the two code libraries load from public CDNs **with integrity checks**, so your browser verifies them before running them.
 - Don't take our word for it — the code is right here in this repository. Read it, or disconnect from the internet after the page loads and it still works.
 
@@ -52,3 +53,15 @@ Feature requests and bug reports are welcome in [Issues](../../issues). Tell us 
 ## Licence
 
 MIT — see [LICENSE](LICENSE). Use it, share it, build on it.
+
+## Use it with your AI assistant — the Document Signer skill
+
+There is a free, installable **skill** version of Document Signer, so your AI assistant can sign PDFs for you and point you to the live app:
+
+**Skill repo:** https://github.com/shanstud/document-signer-skill
+
+Install instructions are in that repo's README. The skill never uploads your documents either — signing happens locally, or in your own browser via the live app above.
+
+## Usage so far
+
+Anonymous totals (visits / downloads) are public at the Abacus links in the Privacy section above — no account needed to check whether people are using it.

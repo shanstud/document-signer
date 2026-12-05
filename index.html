@@ -7,8 +7,9 @@
     no server and no database of its own.
   • To host it (e.g. GitHub Pages): put this file in a repo as index.html and enable Pages.
   • Privacy by design: documents are opened, signed and exported entirely on the visitor's
-    device and are never uploaded anywhere. The app collects nothing — no accounts, no
-    analytics, no tracking.
+    device and are never uploaded anywhere. No accounts, no document tracking.
+    The only counting is anonymous usage totals (a visit, a download) — never a
+    document, signature, name or file — see the Privacy note on the page.
   • The code libraries it uses (PDF.js, which renders PDFs, and pdf-lib, which builds the
     signed PDF) and the handwriting fonts load from public CDNs; both library scripts are
     pinned with Subresource Integrity hashes so the browser verifies them before running.
@@ -387,7 +388,8 @@
           </button>
         </div>
       </div>
-      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded, and this app collects nothing. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
+      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. The only counting is anonymous: this page sends a simple “a visit happened” / “a download happened” ping to a public counter (Abacus, abacus.jasoncameron.dev) so we can tell if anyone is using the app — no document, signature, name, file, cookie or personal data is ever sent, and the totals are public for anyone to read. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
+      <p class="fineprint" id="usageLine" hidden>Used by real people: <span id="usageVisits">—</span> visits · <span id="usageDownloads">—</span> downloads so far.</p>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
@@ -2215,6 +2217,35 @@
           state.fileName = "sample-agreement";
           loadPdfBytes(bytes, "sample-agreement.pdf");
         }).catch(function () { toast("The sample could not be created."); });
+      });
+    })();
+    </script>
+    <!-- Anonymous usage counting — visits/downloads only, never documents.
+         Counters are public/readable at abacus.jasoncameron.dev/get/document-signer-shanstud-v1/<key> -->
+    <script>
+    (function () {
+      var NS = "document-signer-shanstud-v1";
+      var BASE = "https://abacus.jasoncameron.dev";
+      function hit(key) {
+        try { fetch(BASE + "/hit/" + NS + "/" + key, { keepalive: true }).catch(function () {}); } catch (e) {}
+      }
+      function get(key, el) {
+        fetch(BASE + "/get/" + NS + "/" + key).then(function (r) { return r.json(); }).then(function (j) {
+          if (j && typeof j.value === "number" && el) { el.textContent = j.value.toLocaleString(); document.getElementById("usageLine").hidden = false; }
+        }).catch(function () {});
+      }
+      hit("visits");
+      document.addEventListener("click", function (ev) {
+        var el = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #doneDownload, a[download], .result-link") : null;
+        if (!el) return;
+        if (el.id === "downloadBtn" || el.id === "doneDownload") hit("signed-downloads");
+        hit("downloads");
+      }, true);
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          get("visits", document.getElementById("usageVisits"));
+          get("downloads", document.getElementById("usageDownloads"));
+        }, 800);
       });
     })();
     </script>
