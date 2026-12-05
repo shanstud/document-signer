@@ -32,7 +32,7 @@ This app was built privacy-first:
 
 - Your documents are processed **entirely on your device** and are **never uploaded** — there is no document server and no database.
 - No accounts, no sign-ups, no document storage.
-- **Anonymous usage totals only:** the page sends a simple visit/download ping to a public counter (Abacus) so we can tell if anyone is using it. No document, signature, name, file, cookie or personal data is ever sent. Read the totals yourself: [visits](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/visits) · [downloads](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/downloads) · [signed downloads](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/signed-downloads)
+- **Usage-event counting only:** the page sends a visit / download-click ping to a public counter (Abacus) so we can tell if anyone is using it. Those requests contain only an event name — no document, signature, name or file. The counter and other providers may receive standard network information such as IP address and browser details. Totals are public and count events, not verified unique people: [visits](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/visits) · [downloads](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/downloads) · [signed downloads](https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/signed-downloads)
 - The PDF engine runs from code embedded in the page itself; the two code libraries load from public CDNs **with integrity checks**, so your browser verifies them before running them.
 - Don't take our word for it — the code is right here in this repository. Read it, or disconnect from the internet after the page loads and it still works.
 
@@ -50,6 +50,10 @@ Feature requests and bug reports are welcome in [Issues](../../issues). Tell us 
 - More tools in the same style, driven by your requests — OCR and batch workflows are candidates
 - More signature and form-filling options, based on your feedback
 
+## Security
+
+PDF.js runs with `isEvalSupported: false` in this app, which is Mozilla's documented workaround for CVE-2024-4367 (arbitrary JavaScript execution via malicious PDF fonts in PDF.js before 4.2.67). A full PDF.js upgrade is on the roadmap; the workaround closes the known attack path in the meantime. Please report security issues via GitHub Issues.
+
 ## Licence
 
 MIT — see [LICENSE](LICENSE). Use it, share it, build on it.
@@ -64,4 +68,4 @@ Install instructions are in that repo's README. The skill never uploads your doc
 
 ## Usage so far
 
-Anonymous totals (visits / downloads) are public at the Abacus links in the Privacy section above — no account needed to check whether people are using it.
+Usage-event totals (visits / downloads) are public at the Abacus links in the Privacy section above — no account needed to check whether people are using it.

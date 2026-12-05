@@ -8,8 +8,8 @@
   • To host it (e.g. GitHub Pages): put this file in a repo as index.html and enable Pages.
   • Privacy by design: documents are opened, signed and exported entirely on the visitor's
     device and are never uploaded anywhere. No accounts, no document tracking.
-    The only counting is anonymous usage totals (a visit, a download) — never a
-    document, signature, name or file — see the Privacy note on the page.
+    The only counting is usage events (a visit, a download click) sent to a public
+    counter — never a document, signature, name or file — see the Privacy note.
   • The code libraries it uses (PDF.js, which renders PDFs, and pdf-lib, which builds the
     signed PDF) and the handwriting fonts load from public CDNs; both library scripts are
     pinned with Subresource Integrity hashes so the browser verifies them before running.
@@ -388,8 +388,8 @@
           </button>
         </div>
       </div>
-      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. The only counting is anonymous: this page sends a simple “a visit happened” / “a download happened” ping to a public counter (Abacus, abacus.jasoncameron.dev) so we can tell if anyone is using the app — no document, signature, name, file, cookie or personal data is ever sent, and the totals are public for anyone to read. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
-      <p class="fineprint" id="usageLine" hidden>Used by real people: <span id="usageVisits">—</span> visits · <span id="usageDownloads">—</span> downloads so far.</p>
+      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. This page uses a third-party counter (Abacus) to record page visits and download-button clicks. Those requests contain only an event name — not document contents, signatures, filenames or entered names. The counter, our hosting provider and the library/font providers may receive standard network information such as your IP address and browser details when your browser connects to them. Usage totals are public, and count events — not verified unique people or completed downloads. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
+      <p class="fineprint" id="usageLine" hidden>Usage so far (visits &amp; download clicks — totals are events, not unique people): <span id="usageVisits">—</span> visits · <span id="usageDownloads">—</span> downloads so far.</p>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
@@ -882,7 +882,7 @@
         if (!window.pdfjsLib) { toast("PDF viewer failed to load — check your connection and try again."); return; }
         state.pdfBytes = bytes;
         // pdfjs transfers/detaches buffers, so hand it a copy
-        pdfjsLib.getDocument({ data: bytes.slice() }).promise.then(function (doc) {
+        pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise.then(function (doc) {
           state.kind = "pdf"; state.pdfDoc = doc; state.img = null;
           state.pageDims = [];
           var chain = Promise.resolve();
@@ -1662,7 +1662,7 @@
       }
       function openJsPdf(bytes) {
         if (!window.pdfjsLib) return Promise.reject(new Error("PDF viewer failed to load — check your connection and try again."));
-        return pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+        return pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
       }
       function canvasToBytes(canvas, type, quality) {
         return new Promise(function (resolve, reject) {
