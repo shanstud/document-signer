@@ -64,7 +64,7 @@ There is a free, installable **skill** version of Document Signer, so your AI as
 
 **Skill repo:** https://github.com/shanstud/document-signer-skill
 
-Install instructions are in that repo's README. The skill never uploads your documents either — signing happens locally, or in your own browser via the live app above.
+One-line install (tested): `npx skills add shanstud/document-signer-skill` — full instructions are in that repo's README. The skill never uploads your documents either — signing happens locally, or in your own browser via the live app above.
 
 ## Usage so far
 
