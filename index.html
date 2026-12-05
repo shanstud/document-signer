@@ -27,7 +27,41 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Free document signer and PDF tools that work entirely on your device. Sign a PDF, or merge, split, organize, convert and compress PDFs. No account — your files are never uploaded." />
     <link rel="icon" href="data:," />
-    <title>Document Signer — Sign &amp; work with PDFs in your browser, free</title>
+    <title>Document Signer — Free Docusign Alternative: Sign PDFs in Your Browser, No Upload, No Account</title>
+    <meta name="description" content="A free, open-source Docusign alternative for signing your own documents: sign PDFs right in your browser. No account, no upload, no envelope limits — your document never leaves your device. Docusign charges $10–$65 per user/month with envelope caps; this is $0." />
+    <link rel="canonical" href="https://shanstud.github.io/document-signer/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Document Signer — the free, no-upload Docusign alternative" />
+    <meta property="og:description" content="Sign PDFs in your browser. No account, no upload, no envelope limits, $0. Your document never leaves your device." />
+    <meta property="og:url" content="https://shanstud.github.io/document-signer/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Document Signer — free Docusign alternative, no upload" />
+    <meta name="twitter:description" content="Sign PDFs in your browser for $0. No account, no envelope limits — and your document never leaves your device." />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Document Signer",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "url": "https://shanstud.github.io/document-signer/",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free, open-source PDF signer that runs entirely in the browser. Documents are never uploaded. Also merges, splits, organises, converts and compresses PDFs."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is Document Signer really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and open source (MIT licence). There are no plans, no per-document charges and nothing to renew, because there is no account and no server processing your documents — the work happens in your own browser." } },
+        { "@type": "Question", "name": "How many documents can I sign?", "acceptedAnswer": { "@type": "Answer", "text": "As many as you like. There are no envelope limits. Docusign's Personal plan includes 5 envelopes a month, and its Standard and Business Pro plans include 100 envelopes per user per year, with extra envelopes billed per envelope. Document Signer has no counter on your documents at all." } },
+        { "@type": "Question", "name": "Is my document uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your file is opened, signed and downloaded entirely on your device. Services like Docusign work by uploading your documents to their servers inside an 'envelope'; Document Signer has no document server, so there is nowhere for your document to go." } },
+        { "@type": "Question", "name": "Is this a certified digital signature?", "acceptedAnswer": { "@type": "Answer", "text": "No. Document Signer places a visual signature on the document, like signing a printed page. It does not provide a certified digital signature, identity verification or an audit trail. If your situation legally requires those, use a certified e-signature service." } },
+        { "@type": "Question", "name": "Can I send a document to someone else to sign?", "acceptedAnswer": { "@type": "Answer", "text": "Not remotely. Document Signer signs on the device in front of you — hand the device to the signer, or sign and send them the finished file yourself. Managed send-track-and-remind workflows are what paid services like Docusign are for." } }
+      ]
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Homemade+Apple&display=swap" rel="stylesheet" />
@@ -76,6 +110,24 @@
       button, input, select, textarea { font: inherit; color: inherit; }
       button { cursor: pointer; }
       .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+
+      /* ---------- Landing (comparison / FAQ) ---------- */
+      .landing { max-width: 880px; margin: 0 auto; padding: 6px 18px 70px; }
+      .landing h2 { font-size: clamp(24px, 4vw, 32px); line-height: 1.15; margin: 44px 0 10px; font-weight: 600; letter-spacing: -.01em; }
+      .landing h3 { margin: 0 0 6px; font-size: 17px; font-weight: 650; }
+      .landing p { color: var(--ink-soft); line-height: 1.6; font-size: 15.5px; }
+      .landing .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 18px; }
+      .landing .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .landing .card .big { font-size: 26px; font-weight: 700; color: var(--pen); letter-spacing: -.01em; }
+      .landing table.compare { width: 100%; border-collapse: collapse; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 14.5px; }
+      .landing table.compare th, .landing table.compare td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+      .landing table.compare tr:last-child td { border-bottom: none; }
+      .landing table.compare th { background: var(--surface-2); font-weight: 650; }
+      .landing table.compare td:first-child { font-weight: 600; white-space: nowrap; }
+      .landing .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 16px; margin-top: 10px; }
+      .landing .faq summary { cursor: pointer; font-weight: 650; font-size: 15.5px; }
+      .landing .faq details p { margin: 8px 0 2px; }
+      .landing .fineprint { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; margin-top: 22px; }
 
       /* ---------- Drop view ---------- */
       .drop-wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 60px; }
@@ -390,6 +442,42 @@
       </div>
       <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. This page uses a third-party counter (Abacus) to record page visits and download-button clicks. Those requests contain only an event name — not document contents, signatures, filenames or entered names. The counter, our hosting provider and the library/font providers may receive standard network information such as your IP address and browser details when your browser connects to them. Usage totals are public, and count events — not verified unique people or completed downloads. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
       <p class="fineprint" id="usageLine" hidden>Usage so far (visits &amp; download clicks — totals are events, not unique people): <span id="usageVisits">—</span> visits · <span id="usageDownloads">—</span> downloads so far.</p>
+    </div>
+
+    <!-- ================= LANDING: WHY / COMPARISON / FAQ ================= -->
+    <div class="landing" id="why">
+      <h2 class="serif">Why people look for a Docusign alternative</h2>
+      <p>Most people don't need an agreement-management platform. They need one document signed. Docusign's own pricing page (US$, December 2026) shows what that costs there — A 2026 analysis of public complaints — published by Papersign, itself an e-signature provider, so treat it as an interested source — kept 191 Docusign complaints from Trustpilot, Reddit and Hacker News; the top themes were cancellation, renewals and refunds (39%), support (15%), and price and sending limits (13%). It is a sample of public complaints, not a survey of all customers.</p>
+      <div class="cards">
+        <div class="card"><div class="big">$0</div><h3>No subscription</h3><p>Docusign Personal is $10/month billed annually ($15 month-to-month) for a single user. Standard is $25 and Business Pro $40 per user/month on annual billing. Document Signer is free and open source — there is nothing to renew.</p></div>
+        <div class="card"><div class="big">No cap</div><h3>No envelope limits</h3><p>Docusign counts "envelopes": Personal includes 5 a month; Standard and Business Pro include 100 per user per year — and an envelope counts once sent, signed or not. Extra envelopes are billed per envelope. Here, sign as many documents as you like.</p></div>
+        <div class="card"><div class="big">No upload</div><h3>Your document stays yours</h3><p>An envelope means uploading your documents to Docusign's servers. Document Signer runs entirely in your browser — your file is opened, signed and downloaded on your own device, and never sent anywhere.</p></div>
+      </div>
+
+      <h2 class="serif">Document Signer vs Docusign, side by side</h2>
+      <table class="compare">
+        <tr><th></th><th>Document Signer</th><th>Docusign eSignature</th></tr>
+        <tr><td>Price</td><td>Free, open source (MIT)</td><td>Personal $10/mo billed annually, $11/mo on an annual plan billed monthly, $15 month-to-month; Standard $25 / $30 / $45 per user; Business Pro $40 / $45 / $65 per user</td></tr>
+        <tr><td>Signing limit</td><td>No limits imposed by the tool — no envelopes, no counters</td><td>Personal: 5 envelopes/month, hard cap. Standard &amp; Business Pro: 100 envelopes/user/year (10/month on monthly billing); going over is billed per envelope</td></tr>
+        <tr><td>Account</td><td>None — open the page and sign</td><td>Account and subscription required</td></tr>
+        <tr><td>Where your document goes</td><td>Nowhere — processed on your device only</td><td>Uploaded to Docusign's service inside an envelope</td></tr>
+        <tr><td>Signing on the spot</td><td>Yes — sign yourself, or hand the device to the signer</td><td>Designed around sending to remote signers</td></tr>
+        <tr><td>Send, track &amp; remind remote signers</td><td>No — sign here, then share the finished file yourself</td><td>Yes — its core workflow</td></tr>
+        <tr><td>Certified digital signature &amp; audit trail</td><td>No — a visual signature only, no identity verification</td><td>Yes — audit trails and paid identity-check add-ons</td></tr>
+        <tr><td>Templates, bulk send, payments, API</td><td>No</td><td>Yes — on Business Pro and above</td></tr>
+      </table>
+      <p><strong>When Docusign is the right choice:</strong> you send documents to other people for signature every week, you need a legally certified audit trail, or you're a team that needs templates, bulk sending and integrations. That's a real product and it costs real money. When you just need <em>your</em> signature on <em>your</em> document, paying $120–$480 a year — and uploading the document to do it — is more than the job needs.</p>
+
+      <h2 class="serif">Questions</h2>
+      <div class="faq">
+        <details><summary>Is Document Signer really free?</summary><p>Yes — free and open source under the MIT licence. No plans, no per-document charges, nothing to renew, because there is no account and no server processing your documents: the work happens in your own browser.</p></details>
+        <details><summary>How many documents can I sign?</summary><p>As many as you like. There are no envelope limits and no counter on your documents.</p></details>
+        <details><summary>Is my document uploaded anywhere?</summary><p>No. Your file is opened, signed and downloaded entirely on your device. This page counts anonymous page visits and download clicks (never documents, signatures or filenames), and hosting/CDN providers may see standard network information such as your IP address — but your document itself never leaves your device.</p></details>
+        <details><summary>Is this a certified digital signature?</summary><p>No. Document Signer places a visual signature, like signing a printed page. It does not provide a certified digital signature, identity verification or an audit trail. If your situation legally requires those, use a certified e-signature service.</p></details>
+        <details><summary>Can I send a document to someone else to sign?</summary><p>Not remotely. Document Signer signs on the device in front of you — hand the device to the signer, or sign and send them the finished file yourself.</p></details>
+        <details><summary>What is an "envelope", and why does it matter?</summary><p>Docusign's unit of billing: an envelope is a transaction — one or more documents, their recipients and signature fields — sent through Docusign's hosted service, and counted once it's sent whether or not anyone signs. Plan allowances (5/month on Personal; 100/user/year on Standard and Business Pro) are measured in envelopes, and on Standard and Business Pro going over is billed per envelope. Document Signer has no equivalent — the concept only exists because the processing happens on their servers, for a fee.</p></details>
+      </div>
+      <p class="fineprint">Docusign prices and envelope allowances were read from Docusign's own pricing pages (ecom.docusign.com) in December 2026, in US dollars; prices change, and some plans are billed annually. Complaint themes: Papersign E-Signature Complaints Index 2026 — Papersign is a competing e-signature provider; its index retained 191 Docusign complaints from Trustpilot, Reddit and Hacker News (collected 27 November 2026), a convenience sample of public complaints, not a representative survey. Docusign is a trademark of Docusign, Inc. This page is an independent open-source project and is not affiliated with or endorsed by Docusign, Inc.</p>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
