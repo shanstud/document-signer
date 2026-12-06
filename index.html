@@ -350,6 +350,8 @@
       .result-link { display: flex; align-items: center; gap: 10px; border: 1px solid var(--good); background: var(--surface); border-radius: 10px; padding: 11px 14px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14.5px; min-height: 44px; }
       .result-link:hover { border-color: var(--pen); }
       .result-link .rmeta { margin-left: auto; font-size: 12.5px; color: var(--ink-soft); font-weight: 400; flex: none; }
+      .result-link.zip { border-color: var(--pen); border-width: 2px; margin-bottom: 10px; }
+      .results-hint { margin-top: 10px; }
       .field-row { margin: 12px 0 0; }
       .field-row label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
       .field-row input[type="text"], .field-row select {
@@ -747,6 +749,7 @@
           <button class="btn" id="donePreviewBtn" type="button">Preview here</button>
           <button class="btn ghost" id="doneClose" type="button">Keep editing</button>
         </div>
+        <p class="sub" id="doneIosHint" hidden style="margin-top:14px;">On iPhone or iPad, the surest way to keep your copy: tap <strong>Share / Save to Files</strong> above, then <strong>Save to Files</strong>.</p>
         <p class="sub" style="margin-top:14px;">If Download seems to do nothing, you&rsquo;re probably viewing this inside an app that blocks file downloads. Use <strong>Share / Save to Files</strong> instead, or open this page in Chrome or Safari and download from there.</p>
       </div>
     </div>
@@ -1577,6 +1580,7 @@
         try { canShareFiles = !!(readyFile && navigator.canShare && navigator.share && navigator.canShare({ files: [readyFile] })); }
         catch (e) { canShareFiles = false; }
         $("doneShare").hidden = !canShareFiles;
+        $("doneIosHint").hidden = !(/iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
         $("donePreviewWrap").hidden = true;
         $("donePreview").removeAttribute("src");
         $("doneOverlay").classList.add("on");
@@ -1730,8 +1734,91 @@
         if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.textContent = busyLabel; }
         else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
       }
-      function renderResults(host, items) {
+      var _crcTable = null;
+      function crc32(bytes) {
+        if (!_crcTable) {
+          _crcTable = [];
+          for (var n = 0; n < 256; n++) {
+            var c = n;
+            for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            _crcTable[n] = c >>> 0;
+          }
+        }
+        var crc = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) crc = _crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+      /* Store-only ZIP (no compression — PDFs and images barely shrink, and
+         this keeps the tool dependency-free). Built entirely on the device. */
+      function buildZipBlob(items) {
+        var enc = new TextEncoder();
+        var now = new Date();
+        var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+        var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+        var chain = Promise.resolve(), entries = [];
+        items.forEach(function (it) {
+          chain = chain.then(function () {
+            return it.blob.arrayBuffer().then(function (buf) {
+              entries.push({ name: enc.encode(it.name), data: new Uint8Array(buf) });
+            });
+          });
+        });
+        return chain.then(function () {
+          var chunks = [], centrals = [], offset = 0;
+          entries.forEach(function (e) {
+            var crc = crc32(e.data), size = e.data.length;
+            var lh = new DataView(new ArrayBuffer(30));
+            lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true);
+            lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+            lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+            lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+            lh.setUint16(26, e.name.length, true); lh.setUint16(28, 0, true);
+            chunks.push(new Uint8Array(lh.buffer), e.name, e.data);
+            var ch = new DataView(new ArrayBuffer(46));
+            ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+            ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+            ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+            ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+            ch.setUint16(28, e.name.length, true);
+            ch.setUint32(42, offset, true);
+            centrals.push(new Uint8Array(ch.buffer), e.name);
+            offset += 30 + e.name.length + size;
+          });
+          var cdSize = centrals.reduce(function (s, c) { return s + c.length; }, 0);
+          var eo = new DataView(new ArrayBuffer(22));
+          eo.setUint32(0, 0x06054b50, true);
+          eo.setUint16(8, entries.length, true); eo.setUint16(10, entries.length, true);
+          eo.setUint32(12, cdSize, true); eo.setUint32(16, offset, true);
+          return new Blob(chunks.concat(centrals, [new Uint8Array(eo.buffer)]), { type: "application/zip" });
+        });
+      }
+      function renderResults(host, items, zipName) {
         host.innerHTML = "";
+        if (items.length > 1 && zipName) {
+          var total = items.reduce(function (s, it) { return s + it.blob.size; }, 0);
+          var za = document.createElement("a");
+          za.className = "result-link zip"; za.href = "#"; za.rel = "noopener";
+          var zs = document.createElement("span"); zs.textContent = "Download all — ZIP";
+          var zm = document.createElement("span"); zm.className = "rmeta";
+          zm.textContent = items.length + " files · " + fmtBytes(total);
+          za.appendChild(zs); za.appendChild(zm);
+          za.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            if (za.dataset.busy) return;
+            za.dataset.busy = "1"; zs.textContent = "Building ZIP…";
+            buildZipBlob(items).then(function (zb) {
+              var url = URL.createObjectURL(zb);
+              var a = document.createElement("a");
+              a.href = url; a.download = zipName; a.rel = "noopener"; a.setAttribute("data-zipdl", "1");
+              document.body.appendChild(a); a.click();
+              setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 800);
+              toast("ZIP download requested — if no file appears, check your downloads, or use a single file below.");
+            }).catch(function () {
+              toast("The ZIP could not be built — the single files below still work.");
+            }).then(function () { delete za.dataset.busy; zs.textContent = "Download all — ZIP"; });
+          });
+          host.appendChild(za);
+        }
         items.forEach(function (it) {
           var url = URL.createObjectURL(it.blob);
           var a = document.createElement("a");
@@ -1741,6 +1828,12 @@
           a.appendChild(s); a.appendChild(m);
           host.appendChild(a);
         });
+        if (items.length > 1) {
+          var hint = document.createElement("p");
+          hint.className = "sub results-hint";
+          hint.textContent = "On a phone, the ZIP is the easiest way to keep everything at once. If a single file opens as a preview instead of saving, use your browser's share icon, then Save to Files.";
+          host.appendChild(hint);
+        }
       }
       function pdfBlob(bytes) { return new Blob([bytes], { type: "application/pdf" }); }
       function loadPdfLibDoc(file) {
@@ -1866,8 +1959,8 @@
         if (mergeFiles.length < 2) { toast("Add at least two PDFs to merge."); return; }
         var btn = this; setBusy(btn, true, "Merging…");
         $("mergeResult").innerHTML = "";
-        var out = PDFLib.PDFDocument.create();
-        var chain = Promise.resolve();
+        var out = null;
+        var chain = PDFLib.PDFDocument.create().then(function (doc) { out = doc; });
         mergeFiles.forEach(function (f) {
           chain = chain.then(function () {
             return loadPdfLibDoc(f).then(function (src) {
@@ -1935,10 +2028,11 @@
             var items = [], chain = Promise.resolve();
             src.getPageIndices().forEach(function (idx) {
               chain = chain.then(function () {
-                var one = PDFLib.PDFDocument.create();
-                return one.copyPages(src, [idx]).then(function (pages) {
-                  one.addPage(pages[0]);
-                  return one.save();
+                return PDFLib.PDFDocument.create().then(function (one) {
+                  return one.copyPages(src, [idx]).then(function (pages) {
+                    one.addPage(pages[0]);
+                    return one.save();
+                  });
                 }).then(function (bytes) {
                   var nm = base + "-page-" + (idx + 1) + ".pdf";
                   items.push({ blob: pdfBlob(bytes), name: nm, label: nm });
@@ -1947,8 +2041,8 @@
             });
             return chain.then(function () { return items; });
           }).then(function (items) {
-            renderResults($("splitResult"), items);
-            $("splitStatus").textContent = "Done — " + items.length + (items.length === 1 ? " PDF" : " PDFs") + " ready below, one per page.";
+            renderResults($("splitResult"), items, base + "-pages.zip");
+            $("splitStatus").textContent = "Done — " + items.length + (items.length === 1 ? " PDF" : " PDFs") + " ready below, one per page" + (items.length > 1 ? ", or all at once with the ZIP." : ".");
           }).catch(function () { toast("That PDF could not be split."); })
             .then(function () { setBusy(btn, false); });
         } else {
@@ -1956,10 +2050,11 @@
           if (!indices) { toast("Enter pages like 1-3, 5 — within 1 to " + splitCount + "."); return; }
           setBusy(btn, true, "Splitting…");
           loadPdfLibDoc(splitFile).then(function (src) {
-            var out = PDFLib.PDFDocument.create();
-            return out.copyPages(src, indices).then(function (pages) {
-              pages.forEach(function (p) { out.addPage(p); });
-              return out.save();
+            return PDFLib.PDFDocument.create().then(function (out) {
+              return out.copyPages(src, indices).then(function (pages) {
+                pages.forEach(function (p) { out.addPage(p); });
+                return out.save();
+              });
             });
           }).then(function (bytes) {
             var nm = base + "-pages.pdf";
@@ -2056,8 +2151,8 @@
         var btn = this; setBusy(btn, true, "Saving…");
         $("orgResult").innerHTML = "";
         PDFLib.PDFDocument.load(org.bytes.slice()).then(function (src) {
-          var out = PDFLib.PDFDocument.create();
-          var chain = Promise.resolve();
+          var out = null;
+          var chain = PDFLib.PDFDocument.create().then(function (doc) { out = doc; });
           org.items.forEach(function (item) {
             chain = chain.then(function () {
               return out.copyPages(src, [item.src]).then(function (pages) {
@@ -2109,8 +2204,8 @@
         var btn = this; setBusy(btn, true, "Building PDF…");
         $("i2pResult").innerHTML = "";
         var mode = $("i2pSize").value;
-        var doc = PDFLib.PDFDocument.create();
-        var chain = Promise.resolve();
+        var doc = null;
+        var chain = PDFLib.PDFDocument.create().then(function (d) { doc = d; });
         i2pFiles.forEach(function (f) {
           chain = chain.then(function () {
             return imageFileToCanvas(f).then(function (canvas) {
@@ -2198,9 +2293,9 @@
           }
           return chain.then(function () { return items; });
         }).then(function (items) {
-          renderResults($("p2iResult"), items);
+          renderResults($("p2iResult"), items, base + "-images.zip");
           $("p2iStatus").textContent = items.length
-            ? "Done — " + items.length + (items.length === 1 ? " page" : " pages") + " converted. Download each image below."
+            ? "Done — " + items.length + (items.length === 1 ? " page" : " pages") + " converted. Download each image below" + (items.length > 1 ? ", or grab them all at once with the ZIP." : ".")
             : "No pages could be converted.";
         }).catch(function (err) {
           toast(err && err.message ? err.message : "That PDF could not be converted — it may be password-protected or damaged.");
@@ -2228,8 +2323,8 @@
         cmpFile.arrayBuffer().then(function (buf) {
           return openJsPdf(new Uint8Array(buf));
         }).then(function (jsDoc) {
-          var out = PDFLib.PDFDocument.create();
-          var chain = Promise.resolve();
+          var out = null;
+          var chain = PDFLib.PDFDocument.create().then(function (doc) { out = doc; });
           for (var n = 1; n <= jsDoc.numPages; n++) {
             (function (pageNum) {
               chain = chain.then(function () {
@@ -2326,6 +2421,7 @@
       document.addEventListener("click", function (ev) {
         var el = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #doneDownload, a[download], .result-link") : null;
         if (!el) return;
+        if (el.hasAttribute && el.hasAttribute("data-zipdl")) return; // the ZIP anchor's own click already counted
         if (el.id === "downloadBtn" || el.id === "doneDownload") hit("signed-downloads");
         hit("downloads");
       }, true);
