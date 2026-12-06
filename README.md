@@ -66,6 +66,8 @@ There is a free, installable **skill** version of Document Signer, so your AI as
 
 One-line install (tested): `npx skills add shanstud/document-signer-skill` — full instructions are in that repo's README. The skill never uploads your documents either — signing happens locally, or in your own browser via the live app above.
 
+The same tools are also available as an MCP connector for AI assistants (Claude Desktop, Claude Code, Cursor, ChatGPT and other MCP clients): https://github.com/shanstud/document-signer-mcp
+
 ## Usage so far
 
 Usage-event totals (visits / downloads) are public at the Abacus links in the Privacy section above — no account needed to check whether people are using it.
