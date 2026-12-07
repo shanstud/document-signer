@@ -2112,8 +2112,23 @@
         var open = $("sidePanel").classList.toggle("open");
         this.setAttribute("aria-expanded", open ? "true" : "false");
       });
+      /* Download guard: with nothing placed on the document, the "signed"
+         PDF would just be an unchanged copy of the original, so the press
+         is answered with a pointer to the signature tools instead of
+         silently producing one. This capture-phase listener is registered
+         before the usage counter's own document listener, so a blocked
+         press is never counted as a signing; the same check inside the
+         button handler below covers any path that reaches it directly. */
+      document.addEventListener("click", function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #mobileDownloadBtn") : null;
+        if (!t || state.fields.length) return;
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        toast("Add your signature first, then download.");
+      }, true);
       $("mobileDownloadBtn").addEventListener("click", function () { $("downloadBtn").click(); });
       $("downloadBtn").addEventListener("click", function () {
+        if (!state.fields.length) { toast("Add your signature first, then download."); return; }
         if (!window.PDFLib) { toast("PDF maker failed to load — check your connection and try again."); return; }
         var btn = this; btn.disabled = true; var old = btn.textContent; btn.textContent = "Building PDF…";
         buildSignedPdf().then(function (bytes) {
