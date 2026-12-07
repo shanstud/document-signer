@@ -30,8 +30,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="apple-touch-icon" href="icon-180.png" />
-    <title>Document Signer — Free Docusign Alternative: Sign PDFs in Your Browser, No Upload, No Account</title>
-    <meta name="description" content="A free, open-source Docusign alternative for signing your own documents: sign PDFs right in your browser. No account, no upload, no envelope limits — your document never leaves your device. Sending with Docusign runs $10–$65 per user/month with envelope caps; this is $0, with no account and no upload." />
+    <title>Document Signer — Sign a PDF in Your Browser. No Upload, No Account, Free</title>
+    <meta name="description" content="Sign your own PDF right in your browser — free and open source. No account, no upload: your document never leaves your device. Plus merge, split, organise, convert and compress tools, and a Claude connector that signs on your own machine." />
     <link rel="canonical" href="https://shanstud.github.io/document-signer/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Document Signer — the free, no-upload Docusign alternative" />
@@ -384,6 +384,17 @@
       .claude-box .btn { background: transparent; color: #fff; border: 1.5px solid #8fa3c8; text-decoration: none; }
       .claude-box .btn.primary { background: #f4f1ea; color: #14213d; border-color: #f4f1ea; }
       .claude-box .fine { margin: 16px auto 0; font-size: 13px; color: #93a3c0; }
+      .subline { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--pen); margin: 2px 0 8px; }
+      .maker { font-size: 13.5px; color: var(--ink-soft); margin: 4px 0 0; }
+      .maker a { color: var(--pen); font-weight: 600; }
+      .demo-video { display: block; margin: 36px auto 6px; height: min(520px, 148vw); max-width: 88vw; border-radius: 16px; background: #14213d; box-shadow: 0 12px 32px rgba(20,33,61,.25); }
+      .video-cap { text-align: center; font-size: 14px; color: var(--ink-soft); margin: 6px auto 0; }
+      .claude-box .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px auto 0; max-width: 720px; text-align: left; }
+      .claude-box .way { border: 1px solid #3a4a6b; border-radius: 12px; padding: 14px 16px; background: rgba(255,255,255,.04); }
+      .claude-box .way h3 { margin: 0 0 6px; font-size: 15.5px; color: #fff; }
+      .claude-box .way p { margin: 0; font-size: 14px; color: #d9dee9; line-height: 1.5; }
+      .site-footer { max-width: 880px; margin: 0 auto; padding: 0 18px 46px; text-align: center; font-size: 14px; color: var(--ink-soft); }
+      .site-footer a { color: var(--pen); font-weight: 600; }
     </style>
   </head>
   <body>
@@ -392,9 +403,11 @@
     <div class="drop-wrap" id="dropView">
       <div class="intro">
         <img class="brand-logo" src="icon-512.png" alt="Document Signer shield logo" />
-        <div class="kicker">Free &amp; open — no account · your document stays on your device</div>
-        <h1 class="serif">Drop in a document.<br />Sign it. Download it.</h1>
+        <div class="kicker">Document Signer</div>
+        <h1 class="serif">Sign a PDF yourself in 30 seconds. The file never leaves your device.</h1>
+        <p class="subline">Free · No account · No upload · Open source</p>
         <p class="lede">An open document signer anyone can use — plus a full set of PDF tools. Your files are never uploaded: everything happens right here on your device, and you download the finished result.</p>
+        <p class="maker">Built by <a href="https://github.com/shanstud">Zee Lalani</a></p>
       </div>
 
       <div class="dropzone" id="dropzone">
@@ -412,15 +425,28 @@
         <div class="step"><div class="num">3</div><h3>Download the PDF</h3><p>Your added signatures and fields are embedded into the finished PDF, ready to send.</p></div>
       </div>
 
+      <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
+      <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
+
       <div class="sample-row">No document handy? <button type="button" id="sampleBtn">Open a sample agreement</button> to try it out.</div>
 
       <div class="claude-box">
         <img src="icon-512.png" alt="Document Signer shield logo" />
         <h2 class="serif">Use Claude? Document Signer plugs straight in.</h2>
-        <p>Install it into Claude Desktop with one click, then just ask Claude to sign, merge, split or check a PDF. Free and open source — and your files stay on your computer, never uploaded.</p>
+        <p>Just ask Claude to sign, merge, split or check a PDF. Free and open source. There are two ways to connect it — and they differ on privacy, so here it is in plain words:</p>
         <div class="row">
           <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/download/v1.0.1/document-signer.mcpb">Download for Claude Desktop</a>
           <a class="btn" href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a>
+        </div>
+        <div class="ways">
+          <div class="way">
+            <h3>Local — one-click Claude Desktop extension</h3>
+            <p>Installs on your own computer and runs there. 100% private: your files never leave your computer.</p>
+          </div>
+          <div class="way">
+            <h3>Hosted connector — zero install</h3>
+            <p>Connects straight into Claude in the cloud, nothing to install. Files are processed on the server and auto-delete within an hour — convenient, but not the same never-leaves-your-device promise as the local version.</p>
+          </div>
         </div>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
       </div>
@@ -481,6 +507,16 @@
         <div class="card"><div class="big">No upload</div><h3>Your document stays yours</h3><p>Signing with Docusign — free account or paid plan — means uploading your documents to Docusign's servers. Document Signer runs entirely in your browser — your file is opened, signed and downloaded on your own device, and never sent anywhere.</p></div>
       </div>
 
+      <h2 class="serif">Questions</h2>
+      <div class="faq">
+        <details><summary>Is Document Signer really free?</summary><p>Yes — free and open source under the MIT licence. No plans, no per-document charges, nothing to renew, because there is no account and no server processing your documents: the work happens in your own browser.</p></details>
+        <details><summary>How many documents can I sign?</summary><p>As many as you like. There are no envelope limits and no counter on your documents.</p></details>
+        <details><summary>Is my document uploaded anywhere?</summary><p>No. Your file is opened, signed and downloaded entirely on your device. This page counts anonymous page visits and download clicks (never documents, signatures or filenames), and hosting/CDN providers may see standard network information such as your IP address — but your document itself never leaves your device.</p></details>
+        <details><summary>Is this a certified digital signature?</summary><p>No. Document Signer places a visual signature, like signing a printed page. It is not a certificate-backed digital signature, and it provides no identity verification or audit trail. If your situation requires those, use a full e-signature service.</p></details>
+        <details><summary>Can I send a document to someone else to sign?</summary><p>Not remotely. Document Signer signs on the device in front of you — hand the device to the signer, or sign and send them the finished file yourself.</p></details>
+        <details><summary>What is an "envelope", and why does it matter?</summary><p>Docusign's unit of billing: an envelope is a transaction — one or more documents, their recipients and signature fields — sent through Docusign's hosted service to other people, and counted once it's sent whether or not anyone signs. Documents you sign yourself inside Docusign ("Sign a Document") don't count. Plan allowances (5/month on Personal; 100/user/year on Standard and Business Pro) are measured in envelopes, and on Standard and Business Pro going over is billed per envelope. Document Signer has no equivalent — the concept only exists because the processing happens on their servers, for a fee.</p></details>
+      </div>
+
       <h2 class="serif">Document Signer vs Docusign, side by side</h2>
       <table class="compare">
         <tr><th></th><th>Document Signer</th><th>Docusign eSignature</th></tr>
@@ -494,17 +530,9 @@
         <tr><td>Templates, bulk send, payments, API</td><td>No</td><td>Templates included from Personal; bulk send and payment collection from Business Pro; API plans sold separately</td></tr>
       </table>
       <p><strong>When Docusign is the right choice:</strong> you send documents to other people for signature every week, you need a full audit trail, or you're a team that needs templates, bulk sending and integrations. That's a real product and it costs real money — $120–$480 a year per user for the sending plans. When you just need <em>your</em> signature on <em>your</em> document, Document Signer does it with no account and no upload.</p>
-
-      <h2 class="serif">Questions</h2>
-      <div class="faq">
-        <details><summary>Is Document Signer really free?</summary><p>Yes — free and open source under the MIT licence. No plans, no per-document charges, nothing to renew, because there is no account and no server processing your documents: the work happens in your own browser.</p></details>
-        <details><summary>How many documents can I sign?</summary><p>As many as you like. There are no envelope limits and no counter on your documents.</p></details>
-        <details><summary>Is my document uploaded anywhere?</summary><p>No. Your file is opened, signed and downloaded entirely on your device. This page counts anonymous page visits and download clicks (never documents, signatures or filenames), and hosting/CDN providers may see standard network information such as your IP address — but your document itself never leaves your device.</p></details>
-        <details><summary>Is this a certified digital signature?</summary><p>No. Document Signer places a visual signature, like signing a printed page. It is not a certificate-backed digital signature, and it provides no identity verification or audit trail. If your situation requires those, use a full e-signature service.</p></details>
-        <details><summary>Can I send a document to someone else to sign?</summary><p>Not remotely. Document Signer signs on the device in front of you — hand the device to the signer, or sign and send them the finished file yourself.</p></details>
-        <details><summary>What is an "envelope", and why does it matter?</summary><p>Docusign's unit of billing: an envelope is a transaction — one or more documents, their recipients and signature fields — sent through Docusign's hosted service to other people, and counted once it's sent whether or not anyone signs. Documents you sign yourself inside Docusign ("Sign a Document") don't count. Plan allowances (5/month on Personal; 100/user/year on Standard and Business Pro) are measured in envelopes, and on Standard and Business Pro going over is billed per envelope. Document Signer has no equivalent — the concept only exists because the processing happens on their servers, for a fee.</p></details>
-      </div>
       <p class="fineprint">Docusign prices and envelope allowances were read from Docusign's own pricing pages (ecom.docusign.com) in December 2026, in US dollars; prices change, and some plans are billed annually. Complaint themes: Papersign E-Signature Complaints Index 2026 — Papersign is a competing e-signature provider; its index retained 191 Docusign complaints from Trustpilot, Reddit and Hacker News (collected 27 November 2026), a convenience sample of public complaints, not a representative survey. Docusign is a trademark of Docusign, Inc. This page is an independent open-source project and is not affiliated with or endorsed by Docusign, Inc.</p>
+
+      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.</footer>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
@@ -1587,6 +1615,7 @@
         a.href = readyUrl;
         a.download = readyName;
         a.rel = "noopener";
+        a.setAttribute("data-autodl", "1"); // programmatic click — the usage counter must not count it as a second download
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { a.remove(); }, 600);
@@ -2447,6 +2476,7 @@
         var el = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #doneDownload, a[download], .result-link") : null;
         if (!el) return;
         if (el.hasAttribute && el.hasAttribute("data-zipdl")) return; // the ZIP anchor's own click already counted
+        if (el.hasAttribute && el.hasAttribute("data-autodl")) return; // programmatic anchor fired by triggerDownload — the button click was already counted
         if (el.id === "downloadBtn" || el.id === "doneDownload") hit("signed-downloads");
         hit("downloads");
       }, true);
