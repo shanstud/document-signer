@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://shanstud.github.io/document-signer/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/sign-pdf/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/merge-pdf/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/split-pdf/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/compress-pdf/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/mcp/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/compare/</loc>
+  </url>
+</urlset>
