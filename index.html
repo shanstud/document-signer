@@ -34,12 +34,12 @@
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Document Signer — Sign a PDF in Your Browser. No Upload, No Account, Free</title>
     <meta name="description" content="Sign your own PDF right in your browser — free and open source. No account, no upload: your document never leaves your device. Plus merge, split, organise, convert and compress tools, and a Claude connector that signs on your own machine." />
-    <link rel="canonical" href="https://shanstud.github.io/document-signer/" />
+    <link rel="canonical" href="https://documentsigner.online/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Document Signer — the free, no-upload Docusign alternative" />
     <meta property="og:description" content="Sign PDFs in your browser. No account, no upload, no envelope limits, $0. Your document never leaves your device." />
-    <meta property="og:url" content="https://shanstud.github.io/document-signer/" />
-    <meta property="og:image" content="https://shanstud.github.io/document-signer/icon-512.png" />
+    <meta property="og:url" content="https://documentsigner.online/" />
+    <meta property="og:image" content="https://documentsigner.online/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Document Signer — free Docusign alternative, no upload" />
     <meta name="twitter:description" content="Sign PDFs in your browser for $0. No account, no envelope limits — and your document never leaves your device." />
@@ -50,7 +50,7 @@
       "name": "Document Signer",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Any (web browser)",
-      "url": "https://shanstud.github.io/document-signer/",
+      "url": "https://documentsigner.online/",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "description": "Free, open-source PDF signer that runs entirely in the browser. Documents are never uploaded. Also merges, splits, organises, converts and compresses PDFs."
     }
@@ -164,6 +164,7 @@
       .btn.small { min-height: 38px; padding: 7px 12px; font-size: 14px; border-radius: 8px; }
       .btn.danger { color: var(--danger); }
       .formats { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
+      .wifi-note { max-width: 640px; margin: 18px auto 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); text-align: center; }
       .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
       .how .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
       .how .num { font-family: "Iowan Old Style", Georgia, serif; font-size: 26px; color: var(--accent); line-height: 1; }
@@ -422,9 +423,6 @@
         <p class="hero-cta-note">The sample opens straight in the signer: add a signature and download it, in about 20 seconds.</p>
       </div>
 
-      <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
-      <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
-
       <div class="dropzone" id="dropzone">
         <svg class="nib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
         <h2>Drop your document here</h2>
@@ -433,6 +431,11 @@
         <div class="formats">PDF, PNG or JPG · Works on phone, tablet and computer</div>
         <input class="hidden-file" type="file" id="docInput" accept="application/pdf,image/png,image/jpeg" />
       </div>
+
+      <p class="wifi-note">Check it yourself: load this page, turn off Wi-Fi, then sign. It still works, because nothing is uploaded.</p>
+
+      <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
+      <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
 
       <div class="how">
         <div class="step"><div class="num">1</div><h3>Add the document</h3><p>Drop in a contract, form, letter or a photo of a paper document.</p></div>
@@ -741,7 +744,7 @@
       <div class="sheet">
         <h2 id="sigTitle">Create a signature</h2>
         <p class="sub">Draw it with your finger or mouse, type it in a handwriting style, or upload a photo of your signature on paper.</p>
-        <label class="lbl" for="signerName">Signer&rsquo;s name (optional)</label>
+        <label class="lbl" for="signerName">Your name</label>
         <input type="text" id="signerName" placeholder="e.g. Alex Example" autocomplete="name" />
         <div class="tabs" role="tablist">
           <button type="button" class="on" data-tab="draw">Draw</button>
@@ -765,8 +768,7 @@
         </div>
 
         <div id="tabType" hidden>
-          <label class="lbl" for="typeInput">Type your full name</label>
-          <input type="text" id="typeInput" placeholder="Your name" autocomplete="off" />
+          <p class="sub">The name in the field above, written for you in the style you pick. To change the name, edit the field above.</p>
           <label class="lbl">Pick a style</label>
           <div class="font-choices" id="fontChoices"></div>
         </div>
@@ -1125,7 +1127,12 @@
         $("docMeta").textContent = meta;
         $("dropView").style.display = "none";
         $("workView").classList.add("on");
+        sigSpotsPromise = null; // a new document: forget any detected signing spots
         renderPages(); renderFieldList(); renderLibrary();
+        // The signer sits below the (now hidden) landing content, so bring
+        // it into view — without this the page appears not to respond.
+        $("workView").scrollIntoView({ block: "start" });
+        $("pagesScroll").scrollTop = 0;
         toast("Document loaded — add a signature to get started.");
       }
 
@@ -1472,16 +1479,114 @@
           host.appendChild(card);
         });
       }
+      /* ---------------- Signature-line detection ----------------
+         Mirrors the MCP connector's find_signature_spots: scan the PDF's
+         text layer for the labels documents conventionally use, plus the
+         underscore runs that usually form the signing line itself, and
+         convert each spot into the app's page-fraction coordinates
+         (display space, exactly as the pages are rendered). A scanned PDF
+         has no text layer and simply yields no spots. Results are cached
+         per document; enterWorkspace clears the cache. */
+      var sigSpotsPromise = null;
+      function detectSignatureSpots() {
+        if (sigSpotsPromise) return sigSpotsPromise;
+        sigSpotsPromise = (function () {
+          if (state.kind !== "pdf" || !state.pdfDoc) return Promise.resolve([]);
+          var doc = state.pdfDoc;
+          var found = [];
+          var chain = Promise.resolve();
+          for (var n = 1; n <= doc.numPages; n++) {
+            (function (pageNum) {
+              chain = chain.then(function () {
+                return doc.getPage(pageNum).then(function (page) {
+                  var vp = page.getViewport({ scale: 1 });
+                  return page.getTextContent().then(function (tc) {
+                    tc.items.forEach(function (it) {
+                      var text = (it.str || "").replace(/\s+/g, " ");
+                      if (!text.trim()) return;
+                      var pt = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+                      var baseFrac = pt[1] / vp.height;
+                      var run = /_{3,}/.exec(text);
+                      var labelled = /sign/i.test(text);
+                      if (run && (labelled || run[0].length >= 8)) {
+                        // The line itself: a run of underscores. The
+                        // signature sits on it, its baseline on the line.
+                        var charW = (it.width || 0) / Math.max(1, text.length);
+                        found.push({
+                          page: pageNum - 1, rank: labelled ? 0 : 1,
+                          x: (pt[0] + run.index * charW) / vp.width,
+                          bottom: baseFrac + 0.004,
+                          w: Math.min(Math.max((run[0].length * charW) / vp.width, 0.16), 0.5),
+                          ySort: baseFrac
+                        });
+                      } else if (/^\s*(signature|signed|sign here|sign)\b/i.test(text)) {
+                        // A label with no drawn line in the text layer:
+                        // sign beside it if there is room, else just above
+                        // it, where a printed line conventionally sits.
+                        found.push({
+                          page: pageNum - 1, rank: 2,
+                          x: pt[0] / vp.width,
+                          bottom: baseFrac + 0.004,
+                          besideX: (pt[0] + (it.width || 0)) / vp.width + 0.012,
+                          aboveBottom: baseFrac - ((it.height || 0) / vp.height) - 0.004,
+                          w: 0.32, ySort: baseFrac
+                        });
+                      }
+                    });
+                  });
+                }).catch(function () { /* a page that will not parse simply has no spots */ });
+              });
+            })(n);
+          }
+          return chain.then(function () {
+            found.sort(function (a, b) {
+              return (a.page - b.page) || (a.rank - b.rank) || (a.ySort - b.ySort) || (a.x - b.x);
+            });
+            return found;
+          });
+        })();
+        return sigSpotsPromise;
+      }
+
       function placeSignature(s) {
         // Keep the signature's natural aspect ratio on the page
         var probe = new Image();
         probe.onload = function () {
-          var page = state.pageDims[state.currentPage] || { w: 612, h: 792 };
-          var wFrac = 0.32;
-          var hFrac = wFrac * (probe.naturalHeight / probe.naturalWidth) * (page.w / page.h);
-          hFrac = Math.min(Math.max(hFrac, 0.03), 0.16);
-          addField({ type: "signature", x: 0.1, y: 0.68, w: wFrac, h: hFrac, img: s.img, name: s.name });
-          toast("Signature placed — drag it to the signing line.");
+          var aspect = probe.naturalHeight / Math.max(1, probe.naturalWidth);
+          detectSignatureSpots().then(function (spots) {
+            var pageIdx = Math.min(state.currentPage, state.pageDims.length - 1);
+            var x = 0.1, y = 0.68, wFrac = 0.32, spot = null, spotBottom = null;
+            var hasSig = state.fields.some(function (f) { return f.type === "signature"; });
+            if (spots.length) {
+              // The first signature goes on the document's first detected
+              // signing line; later placements use a line on the page the
+              // user is looking at, and otherwise keep the default spot.
+              if (!hasSig) spot = spots[0];
+              else spot = spots.filter(function (sp) { return sp.page === pageIdx; })[0] || null;
+            }
+            if (spot) {
+              pageIdx = spot.page;
+              wFrac = spot.w || 0.32;
+              if (spot.besideX !== undefined && spot.besideX + wFrac <= 0.98) {
+                x = spot.besideX; spotBottom = spot.bottom;
+              } else if (spot.aboveBottom !== undefined) {
+                x = spot.x; spotBottom = spot.aboveBottom;
+              } else {
+                x = spot.x; spotBottom = spot.bottom;
+              }
+            }
+            var page = state.pageDims[pageIdx] || { w: 612, h: 792 };
+            var hFrac = wFrac * aspect * (page.w / page.h);
+            hFrac = Math.min(Math.max(hFrac, 0.03), 0.16);
+            if (spot) {
+              if (x + wFrac > 0.99) x = 0.99 - wFrac;
+              y = Math.min(Math.max(spotBottom - hFrac, 0.01), 0.98 - hFrac);
+              state.currentPage = pageIdx;
+            }
+            addField({ type: "signature", x: x, y: y, w: wFrac, h: hFrac, img: s.img, name: s.name });
+            toast(spot ? "Signature placed on the signature line — drag to adjust it."
+                       : "Signature placed — drag it to the signing line.");
+          });
         };
         probe.src = s.img;
       }
@@ -1510,7 +1615,6 @@
         $("uploadImgWrap").innerHTML = "";
         $("sigUploadInput").value = "";
         $("stripWhite").checked = true;
-        $("typeInput").value = "";
         $("signerName").value = "";
         activeTab = "draw";
         document.querySelectorAll(".tabs button").forEach(function (x) {
@@ -1587,7 +1691,7 @@
       /* Type pad */
       function buildFontChoices() {
         var host = $("fontChoices"); host.innerHTML = "";
-        var name = $("typeInput").value.trim() || $("signerName").value.trim() || "Your Name";
+        var name = $("signerName").value.trim() || "Your Name";
         TYPE_FONTS.forEach(function (f) {
           var b = document.createElement("button"); b.type = "button";
           b.className = "font-choice" + (f === typeFont ? " on" : "");
@@ -1597,8 +1701,7 @@
           host.appendChild(b);
         });
       }
-      $("typeInput").addEventListener("input", buildFontChoices);
-      $("signerName").addEventListener("input", function () { if (activeTab === "type") buildFontChoices(); });
+      $("signerName").addEventListener("input", buildFontChoices);
 
       /* Upload pad */
       $("uploadBtn").addEventListener("click", function () { $("sigUploadInput").click(); });
@@ -1685,7 +1788,7 @@
          measuring/drawing before they arrive silently falls back to a plain
          font — so wait for the chosen font (and fonts.ready) before capture. */
       function captureTyped() {
-        var name = $("typeInput").value.trim() || $("signerName").value.trim();
+        var name = $("signerName").value.trim();
         if (!name) return Promise.resolve(null);
         var draw = function () {
           var c = document.createElement("canvas");
@@ -1732,7 +1835,7 @@
         var finish = function (dataUrl) {
           if (!dataUrl) {
             $("sigErr").textContent = activeTab === "draw" ? "Draw your signature in the box first."
-              : activeTab === "type" ? "Type your name first." : "Choose a signature image first.";
+              : activeTab === "type" ? "Add your name in the field at the top of this sheet first." : "Choose a signature image first.";
             return;
           }
           var sig = { id: uid(), name: $("signerName").value.trim(), img: dataUrl };
@@ -2646,12 +2749,22 @@
          Signings of the built-in sample are counted under their own key
          (signed-sample) so they never mix with real signings (signed-downloads).
          Counts are kept privately by the maker (Abacus namespace
-         document-signer-shanstud-v1); totals are NOT displayed on the page. -->
+         document-signer-shanstud-v1); totals are NOT displayed on the page.
+         Owner opt-out: opening the page once with #owner in the address
+         stores a flag on that device that disables counting there, so the
+         owner's own testing never inflates the public counters. -->
     <script>
     (function () {
       var NS = "document-signer-shanstud-v1";
       var BASE = "https://abacus.jasoncameron.dev";
+      var ownerOff = false;
+      try {
+        var frag = (window.location.hash || "").replace(/^#/, "").split(/[&=]/);
+        if (frag.indexOf("owner") !== -1) window.localStorage.setItem("ds-owner", "1");
+        ownerOff = window.localStorage.getItem("ds-owner") === "1";
+      } catch (e) { /* storage unavailable: count as normal */ }
       function hit(key) {
+        if (ownerOff) return;
         try { fetch(BASE + "/hit/" + NS + "/" + key, { keepalive: true }).catch(function () {}); } catch (e) {}
       }
       hit("visits");

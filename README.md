@@ -2,7 +2,7 @@
 
 Sign PDFs and document photos right in your browser — and work on PDFs with six built-in tools. Free, open source, no account, no uploads.
 
-**Live app:** https://documentsigner.online
+**Live app:** https://documentsigner.online/
 
 Drop in a PDF or a photo of a document, place your signature on it, and download the signed PDF. Everything runs on your own device: your document is never uploaded to a server, because there is no server.
 
@@ -65,8 +65,6 @@ There is a free, installable **skill** version of Document Signer, so your AI as
 **Skill repo:** https://github.com/shanstud/document-signer-skill
 
 One-line install (tested): `npx skills add shanstud/document-signer-skill` — full instructions are in that repo's README. The skill never uploads your documents either — signing happens locally, or in your own browser via the live app above.
-
-The same tools are also available as an MCP connector for AI assistants (Claude Desktop, Claude Code, Cursor, ChatGPT and other MCP clients): https://github.com/shanstud/document-signer-mcp
 
 ## Usage so far
 

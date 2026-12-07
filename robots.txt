@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shanstud.github.io/document-signer/sitemap.xml
+Sitemap: https://documentsigner.online/sitemap.xml
