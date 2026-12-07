@@ -1,1 +1,166 @@
-<!doctype html><title>Placeholder</title></title>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Document Signer for Claude — Sign & Fill PDFs by Asking | Document Signer MCP</title>
+    <meta name="description" content="Connect Document Signer to Claude and sign, fill, merge and split PDFs by asking. The one-click Claude Desktop extension runs 100% on your machine — anchor placement signs where it says 'Signature:'." />
+    <link rel="canonical" href="https://shanstud.github.io/document-signer/mcp/" />
+    <meta property="og:title" content="Document Signer for Claude — Sign & Fill PDFs by Asking | Document Signer MCP" />
+    <meta property="og:description" content="Connect Document Signer to Claude and sign, fill, merge and split PDFs by asking. The one-click Claude Desktop extension runs 100% on your machine — anchor placement signs where it says 'Signature:'." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shanstud.github.io/document-signer/mcp/" />
+    <meta property="og:image" content="https://shanstud.github.io/document-signer/icon-512.png" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="../icon-192.png" />
+    <style>
+      :root {
+        --bg: #f4f1ea; --surface: #fffdf8; --surface-2: #efe9dc;
+        --ink: #1c2430; --ink-soft: #4c5563; --line: #ddd5c3;
+        --pen: #1e40af; --pen-soft: #dbe4ff; --accent: #b45309;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14161a; --surface: #1e2126; --surface-2: #262a31;
+          --ink: #ece7db; --ink-soft: #a9b0bc; --line: #3a3f47;
+          --pen: #93b0ff; --pen-soft: #26355f; --accent: #f0b269;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+      .page { max-width: 880px; margin: 0 auto; padding: 28px 18px 70px; }
+      header.site { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+      header.site img { width: 44px; height: 44px; }
+      header.site .name { font-weight: 700; font-size: 18px; }
+      header.site a.home { margin-left: auto; color: var(--pen); font-weight: 600; text-decoration: none; font-size: 15px; }
+      .kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+      h1 { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.1; margin: 10px 0 12px; font-weight: 600; letter-spacing: -.01em; }
+      h2 { font-size: clamp(22px, 3.6vw, 29px); line-height: 1.18; margin: 40px 0 10px; font-weight: 600; }
+      h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 650; }
+      p, li { color: var(--ink-soft); line-height: 1.62; font-size: 16px; }
+      p.lede { font-size: 17.5px; max-width: 640px; }
+      a { color: var(--pen); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; padding: 11px 20px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15.5px;
+        text-decoration: none; line-height: 1.2; cursor: pointer;
+      }
+      .btn:hover { border-color: var(--ink-soft); }
+      .btn.primary { background: var(--pen); border-color: var(--pen); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #10182e; } }
+      .cta { margin: 26px 0 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+      .steps .step, .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .steps .num { font-family: "Iowan Old Style", Georgia, serif; font-size: 26px; color: var(--accent); line-height: 1; }
+      .steps h3 { margin: 10px 0 6px; font-size: 16px; color: var(--ink); }
+      .steps p, .card p { margin: 0; font-size: 14.5px; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 18px; }
+      .card h3 { color: var(--ink); }
+      details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 16px; margin-top: 10px; }
+      summary { cursor: pointer; font-weight: 650; font-size: 15.5px; }
+      details p { margin: 8px 0 2px; font-size: 15px; }
+      .fineprint { font-size: 13px; color: var(--ink-soft); line-height: 1.6; margin-top: 26px; }
+      .promptbox {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; margin-top: 14px;
+      }
+      .promptbox code { display: block; font-size: 15px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; }
+      .promptbox .row { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+      .promptbox .copied { font-size: 13.5px; color: var(--ink-soft); }
+      table.ways { width: 100%; border-collapse: collapse; margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 14.5px; }
+      table.ways th, table.ways td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; color: var(--ink-soft); }
+      table.ways th { background: var(--surface-2); color: var(--ink); font-weight: 650; }
+      table.ways tr:last-child td { border-bottom: none; }
+      footer.site { margin-top: 54px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); text-align: center; line-height: 1.7; }
+      footer.site a { font-weight: 600; text-decoration: none; }
+      @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+    <header class="site">
+      <img src="../icon-512.png" alt="Document Signer shield logo" />
+      <span class="name">Document Signer</span>
+      <a class="home" href="../">Open the tool &rarr;</a>
+    </header>
+      <div class="kicker">For Claude &amp; MCP</div>
+      <h1 class="serif">Document Signer for Claude</h1>
+      <p class="lede">An MCP connector that lets your AI assistant do the PDF jobs for you: sign where it says “Signature:”, fill in form fields, merge, split and inspect PDFs — by asking in plain words. Free and open source.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Download for Claude Desktop — one click</a>
+        <a class="btn" href="https://github.com/shanstud/document-signer-mcp">See it on GitHub</a>
+      </div>
+      <p>Also listed in the official MCP Registry as <strong>io.github.shanstud/document-signer</strong>. Windows, Mac &amp; Linux. The extension installs with the <em>uv</em> runtime — no Python setup.</p>
+
+      <h2 class="serif">What it can do</h2>
+      <div class="cards">
+        <div class="card"><h3>Sign by anchor</h3><p>“Sign where it says ‘Signature:’” — the connector finds the label on the page and places the signature beside it, on the line. If the label appears twice, it asks which one rather than guessing. Typed names or your own signature image; dates on request.</p></div>
+        <div class="card"><h3>Fill forms</h3><p>For PDFs with real form fields, the connector can list the fields and fill them — name, address, date, checkboxes — and hand you back the completed file.</p></div>
+        <div class="card"><h3>Merge, split, inspect</h3><p>Combine PDFs in order, extract page ranges or split every page into its own file, and check page counts and sizes before doing anything.</p></div>
+      </div>
+
+      <h2 class="serif">Try this starter prompt</h2>
+      <p>Once the extension is installed, paste this into Claude (with your own file name):</p>
+      <div class="promptbox">
+        <code id="starterPrompt">Use Document Signer: check contract.pdf with pdf_info, then sign it where it says "Signature:" with my name, and give me the signed file back.</code>
+        <div class="row">
+          <button class="btn small" type="button" id="copyPrompt">Copy prompt</button>
+          <span class="copied" id="copyState"></span>
+        </div>
+      </div>
+
+      <h2 class="serif">The sample workflow</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Inspect</h3><p>“Use pdf_info on contract.pdf — how many pages, and is it encrypted?” Claude checks the real document before touching it.</p></div>
+        <div class="step"><div class="num">2</div><h3>Sign by anchor</h3><p>“Sign it where it says ‘Signature:’, with my name, and add today’s date.” The connector confirms the document, the signer and the placement with you first — then signs a copy. The original is never overwritten.</p></div>
+        <div class="step"><div class="num">3</div><h3>Retrieve</h3><p>Locally, the signed file is written next to your original. On the hosted connector, the result comes back as a download link (files there auto-delete after an hour).</p></div>
+      </div>
+      <p>Filling a form works the same way: “List the form fields in intake.pdf”, then “Fill Full name with Alex Example and tick Agree, and give me the filled file back.”</p>
+
+      <h2 class="serif">Local vs hosted — the honest difference</h2>
+      <table class="ways">
+        <tr><th></th><th>Local (Claude Desktop extension)</th><th>Hosted connector (experimental)</th></tr>
+        <tr><td>Where files are processed</td><td>On your own computer</td><td>On the server hosting the connector</td></tr>
+        <tr><td>Do files leave your device?</td><td><strong>No — 100% private</strong></td><td>Yes — they are processed on that server</td></tr>
+        <tr><td>Install</td><td>One-click .mcpb</td><td>Zero install — just connect</td></tr>
+        <tr><td>File retention</td><td>Your files, your disk</td><td>Uploads and results auto-delete within 1 hour</td></tr>
+      </table>
+      <p>The hosted connector is <strong>experimental — a single-owner demo</strong>: the files and download links on it are for the owner’s own testing, and its access key is private and must not be shared. Until multi-user isolation exists, treat it as a demo of the workflow, not a public service.</p>
+      <p>One honest qualification for the local version: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
+
+      <h2 class="serif">Other clients</h2>
+      <p>Claude Code, Cursor and VS Code can all run the same server — copy-paste configuration snippets for each are in the <a href="https://github.com/shanstud/document-signer-mcp#quick-start-local--claude-desktop-claude-code-cursor-vs-code">README on GitHub</a>, along with Docker and remote-hosting options and the security notes you should read before exposing the HTTP mode.</p>
+
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Get the Claude Desktop extension</a>
+      </div>
+      <p class="fineprint">Document Signer places a visual signature, like signing a printed page — not a certified digital signature, with no identity verification or audit trail. The connector is instructed to confirm the document, the signer and the placement with you before it signs anything.</p>
+    <script>
+      document.getElementById("copyPrompt").addEventListener("click", function () {
+        var text = document.getElementById("starterPrompt").textContent;
+        var done = function () { document.getElementById("copyState").textContent = "Copied — paste it into Claude."; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+    </script>
+    <footer class="site">
+      Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.<br />
+      Guides: <a href="../sign-pdf/">Sign a PDF</a> · <a href="../merge-pdf/">Merge PDF</a> · <a href="../split-pdf/">Split PDF</a> · <a href="../compress-pdf/">Compress PDF</a> · <a href="../mcp/">Document Signer for Claude</a>
+    </footer>
+    </div>
+  </body>
+</html>
