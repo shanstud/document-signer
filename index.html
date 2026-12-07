@@ -10,9 +10,11 @@
     device and are never uploaded anywhere. No accounts, no document tracking.
     The only counting is usage events (a visit, a download click) sent to a public
     counter — never a document, signature, name or file — see the Privacy note.
-  • pdf-lib (which builds the signed PDF) and the handwriting fonts load from public
-    CDNs; the pdf-lib script is pinned with a Subresource Integrity hash so the browser
-    verifies it before running.
+  • pdf-lib (which builds the signed PDF) loads from a public CDN; the pdf-lib script
+    is pinned with a Subresource Integrity hash so the browser verifies it before
+    running. The handwriting fonts are self-hosted (the fonts/ folder next to this
+    file) and are preloaded when the page loads, so a typed signature renders in its
+    chosen style even if the network is cut afterwards.
   • PDF.js — the library that renders PDFs, including the worker that parses and
     processes them — does not load from a network at all. PDF.js 4.x ships only as an
     ES module, which a classic script tag cannot load and an import cannot pin with an
@@ -68,10 +70,17 @@
       ]
     }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Homemade+Apple&display=swap" rel="stylesheet" />
     <style>
+      /* Handwriting fonts — self-hosted in the fonts/ folder (latin and
+         latin-ext subsets) so they keep working offline once the page has
+         loaded; a script at the end of the body preloads them at page load. */
+      @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/caveat-600-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/caveat-600-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: 'Dancing Script'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/dancing-script-600-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: 'Dancing Script'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/dancing-script-600-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/great-vibes-400-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/great-vibes-400-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: 'Homemade Apple'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/homemade-apple-400-latin.woff2') format('woff2'); }
       :root {
         --bg: #f4f1ea;
         --surface: #fffdf8;
@@ -164,7 +173,20 @@
       .btn.small { min-height: 38px; padding: 7px 12px; font-size: 14px; border-radius: 8px; }
       .btn.danger { color: var(--danger); }
       .formats { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
-      .wifi-note { max-width: 640px; margin: 18px auto 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); text-align: center; }
+      .proof-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+      .proof-block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+      .proof-block h3 { margin: 0 0 6px; font-size: 16px; }
+      .proof-block p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+      .proof-block a { color: var(--pen); font-weight: 700; }
+      .steps-line { text-align: center; margin: 20px 0 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); }
+      .tested-line { max-width: 640px; margin: 12px auto 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); text-align: center; }
+      .check-toggle { max-width: 640px; margin: 16px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; text-align: left; }
+      .check-toggle summary { cursor: pointer; font-weight: 650; font-size: 14.5px; min-height: 32px; }
+      .check-toggle p { margin: 8px 0 2px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+      @media (max-width: 640px) { .proof-strip { grid-template-columns: 1fr; } }
+      .privacy-block { max-width: 720px; margin: 30px auto 0; text-align: left; }
+      .privacy-block p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; margin: 0 0 10px; }
+      .privacy-block a { color: var(--pen); font-weight: 600; }
       .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
       .how .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
       .how .num { font-family: "Iowan Old Style", Georgia, serif; font-size: 26px; color: var(--accent); line-height: 1; }
@@ -389,6 +411,7 @@
       .claude-box .btn.primary { background: #f4f1ea; color: #14213d; border-color: #f4f1ea; }
       .claude-box .fine { margin: 16px auto 0; font-size: 13px; color: #93a3c0; }
       .subline { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--pen); margin: 2px 0 8px; }
+      .subline a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
       .maker { font-size: 13.5px; color: var(--ink-soft); margin: 4px 0 0; }
       .maker a { color: var(--pen); font-weight: 600; }
       .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 2px; }
@@ -404,6 +427,58 @@
       .claude-box .way p { margin: 0; font-size: 14px; color: #d9dee9; line-height: 1.5; }
       .site-footer { max-width: 880px; margin: 0 auto; padding: 0 18px 46px; text-align: center; font-size: 14px; color: var(--ink-soft); }
       .site-footer a { color: var(--pen); font-weight: 600; }
+
+      /* ---------- Claude box: how-to toggle ---------- */
+      .claude-box details.howto { max-width: 720px; margin: 18px auto 0; text-align: left; border: 1px solid #3a4a6b; border-radius: 12px; padding: 12px 16px; background: rgba(255,255,255,.04); }
+      .claude-box details.howto summary { cursor: pointer; font-weight: 650; font-size: 15px; color: #fff; min-height: 32px; }
+      .claude-box details.howto p { margin: 10px 0 0; max-width: none; text-align: left; }
+      .claude-box details.howto .way-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .claude-box details.howto code { word-break: break-all; }
+      .claude-box .way .btn { margin-top: 12px; }
+
+      /* ---------- Workspace: scroll lock + mobile signer ---------- */
+      body.working { overflow: hidden; }
+      .panel-toggle { display: none; }
+      .mobile-download-bar { display: none; }
+      @media (max-width: 640px) {
+        /* One horizontal scrollable toolbar row */
+        .toolbar { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .toolbar::-webkit-scrollbar { display: none; }
+        .toolbar > * { flex: none; }
+        .tb-group { flex-wrap: nowrap; }
+        .tb-spacer { display: none; }
+        .panel-toggle { display: inline-flex; }
+        /* 44px touch targets on signer controls */
+        .tool-btn { min-height: 44px; }
+        .toolbar .btn.small { min-height: 44px; min-width: 44px; }
+        .tabs button { min-height: 44px; }
+        .tool-chips button { min-height: 44px; }
+        .icon-btn { min-width: 44px; min-height: 44px; }
+        .sample-row button { min-height: 44px; }
+        .field-list .x { min-height: 44px; min-width: 44px; }
+        .field .del { width: 32px; height: 32px; min-height: 32px; top: -16px; right: -16px; }
+        .field .edt { min-height: 32px; top: -16px; }
+        .field .rsz { width: 26px; height: 26px; right: -13px; bottom: -13px; }
+        /* The document takes the full screen height: the side panel leaves
+           the flow and opens as a bottom sheet only when asked for. */
+        .panel { display: none; }
+        .panel.open {
+          display: block; position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+          width: auto; max-height: 64dvh; z-index: 55; border-left: none;
+          border-top: 2px solid var(--line); box-shadow: var(--shadow);
+        }
+        .pages-scroll { padding-bottom: 110px; }
+        /* Download becomes a bar fixed to the bottom of the screen */
+        #downloadBtn { display: none; }
+        .mobile-download-bar {
+          display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+          padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+          background: var(--surface); border-top: 1px solid var(--line);
+        }
+        .mobile-download-bar .btn { flex: 1; min-height: 48px; font-size: 16px; }
+        /* Toasts sit at the top on phones, clear of every control */
+        .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)); }
+      }
     </style>
   </head>
   <body>
@@ -414,7 +489,7 @@
         <img class="brand-logo" src="icon-512.png" alt="Document Signer shield logo" />
         <div class="kicker">Document Signer</div>
         <h1 class="serif">Sign a PDF yourself in 30 seconds. The file never leaves your device.</h1>
-        <p class="subline">Free · No account · No upload · Open source</p>
+        <p class="subline">Free · No account · No upload · <a href="https://github.com/shanstud/document-signer">Open source</a></p>
         <p class="lede">An open document signer anyone can use — plus a full set of PDF tools. Your files are never uploaded: everything happens right here on your device, and you download the finished result.</p>
         <p class="maker">A free, open-source project</p>
         <div class="hero-cta">
@@ -426,13 +501,32 @@
       <div class="dropzone" id="dropzone">
         <svg class="nib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
         <h2>Drop your document here</h2>
-        <p>Drag &amp; drop a PDF or a photo of a document (PNG / JPG).<br />You can sign it yourself, or hand the device to whoever needs to sign.</p>
+        <p id="dropHint">Drag &amp; drop a PDF or a photo of a document (PNG / JPG).<br />You can sign it yourself, or hand the device to whoever needs to sign.</p>
         <button class="btn primary" id="browseBtn" type="button">Choose a file</button>
         <div class="formats">PDF, PNG or JPG · Works on phone, tablet and computer</div>
         <input class="hidden-file" type="file" id="docInput" accept="application/pdf,image/png,image/jpeg" />
       </div>
 
-      <p class="wifi-note">Check it yourself: load this page, turn off Wi-Fi, then sign. It still works, because nothing is uploaded.</p>
+      <div class="proof-strip">
+        <div class="proof-block">
+          <h3>Works offline</h3>
+          <p>Load this page, turn off your Wi-Fi, then sign. It still works, because nothing is sent anywhere.</p>
+        </div>
+        <div class="proof-block">
+          <h3>Nothing to hide</h3>
+          <p>Every line of code is public. <a href="https://github.com/shanstud/document-signer">Read the code &rarr;</a></p>
+        </div>
+        <div class="proof-block">
+          <h3>Nothing to sign up for</h3>
+          <p>No account, no email, no password. There's nothing of yours for us to keep.</p>
+        </div>
+      </div>
+      <p class="steps-line">Open &middot; Sign &middot; Download</p>
+      <p class="tested-line">Tested hard before launch. Document Signer went through five rounds of independent testing. Every fault found was fixed, then tested again.</p>
+      <details class="check-toggle">
+        <summary>Want to check that your file isn't uploaded?</summary>
+        <p>Press F12 (or right-click &rarr; Inspect) and open the Network tab. Sign a document and download it. Look through the list. You won't find a request carrying your file. The only requests are the page itself, its code libraries and fonts, and a visit counter that sends an event name and nothing else.</p>
+      </details>
 
       <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
       <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
@@ -448,28 +542,32 @@
       <div class="claude-box">
         <img src="icon-512.png" alt="Document Signer shield logo" />
         <h2 class="serif">Use Claude? Document Signer plugs straight in.</h2>
-        <p>Just ask Claude to sign, merge, split or check a PDF. Free and open source. There are two ways to connect it — and they differ on privacy, so here it is in plain words:</p>
-        <div class="row">
-          <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Download for Claude Desktop</a>
-          <a class="btn" href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a>
-        </div>
+        <p>Just ask Claude to sign, merge, split or check a PDF. Free and open source. There are two ways to connect — and they differ on privacy, so pick by where your files are processed:</p>
         <div class="ways">
           <div class="way">
-            <h3>Local — one-click Claude Desktop extension</h3>
-            <p>Installs on your own computer and runs there. 100% private: your files never leave your computer. The honest qualification: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
+            <h3>On your computer</h3>
+            <p>Files stay on your machine.</p>
+            <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Download for Claude Desktop</a>
           </div>
           <div class="way">
-            <h3>Hosted connector — zero install</h3>
-            <p>Hosted — zero install: sign in with your own free key; your files are private to your key, processed on the server, and automatically deleted one hour after creation. Finished files come back as a download link that anyone who has the link can open until it expires (one hour) — share it the way you would share the file itself. Convenient, but not the same never-leaves-your-device promise as the local version.</p>
-            <div class="way-cta">
+            <h3>No install</h3>
+            <p>Files are processed on our server and deleted after an hour.</p>
+            <a class="btn" href="https://document-signer-mcp.onrender.com/get-key">Get a free key (name and email needed)</a>
+          </div>
+        </div>
+        <details class="howto">
+          <summary>How to add it</summary>
+          <p><strong>On your computer:</strong> Installs on your own computer and runs there. 100% private: your files never leave your computer. The honest qualification: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
+          <p><strong>No install (hosted):</strong> two steps — get your free key, then add the connector to Claude:</p>
+          <div class="way-cta">
               <a class="btn small" href="https://document-signer-mcp.onrender.com/get-key">Step 1 · Get your free key</a>
               <a class="btn small primary" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Document%20Signer&amp;connectorUrl=https%3A%2F%2Fdocument-signer-mcp.onrender.com%2Fmcp" target="_blank" rel="noopener">Step 2 · Add to Claude</a>
             </div>
-            <p class="way-note">The key takes a minute to get. Step 2 opens Claude with the server address already filled in: click Continue, and Claude checks the server for a few seconds. On the next screen the name (Document Signer) and the sign-in method (API key) are already filled in for you — just paste your key into the API key box and click Confirm and add. Paste just the key: Claude adds the “Authorization: Bearer” part itself, and your key is stored securely and never shown again.</p>
-            <p class="way-note">Prefer to add it by hand? In Claude, open Customize → Connectors → Add custom connector and paste this server address: <code>https://document-signer-mcp.onrender.com/mcp</code></p>
-            <p class="way-note">On a free Claude account? A free account can hold one custom connector.</p>
-          </div>
-        </div>
+          <p class="way-note">The key takes a minute to get. Step 2 opens Claude with the server address already filled in: click Continue, and Claude checks the server for a few seconds. On the next screen the name (Document Signer) and the sign-in method (API key) are already filled in for you — just paste your key into the API key box and click Confirm and add. Paste just the key: Claude adds the “Authorization: Bearer” part itself, and your key is stored securely and never shown again.</p>
+          <p class="way-note">Prefer to add it by hand? In Claude, open Customize → Connectors → Add custom connector and paste this server address: <code>https://document-signer-mcp.onrender.com/mcp</code></p>
+          <p class="way-note">On a free Claude account? A free account can hold one custom connector.</p>
+          <p><a href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a></p>
+        </details>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
       </div>
 
@@ -515,7 +613,12 @@
           </button>
         </div>
       </div>
-      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. This page uses a third-party counter (Abacus) to record page visits and download-button clicks. Those requests contain only an event name — not document contents, signatures, filenames or entered names. The counter, our hosting provider and the library/font providers may receive standard network information such as your IP address and browser details when your browser connects to them. The counts record events — not verified unique people or completed downloads — and are not displayed on this page. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
+      <div class="privacy-block">
+        <p>Your documents, signatures and entered names are never uploaded. When connected to the internet, document-free usage events are sent to a public counter.</p>
+        <p><strong>What we count:</strong> page visits and download clicks. Nothing else: no file contents, no file names, no signatures, no names. <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/visits" target="_blank" rel="noopener">See the public counters</a></p>
+        <p><strong>Every change is public</strong> — every fix and change to this tool is recorded with its date. <a href="https://github.com/shanstud/document-signer/commits" target="_blank" rel="noopener">Change history</a> · <a href="https://github.com/shanstud/document-signer/issues" target="_blank" rel="noopener">Issue tracker</a></p>
+        <p><strong>What it isn't:</strong> signatures here are drawn or typed images placed on the page, the way most everyday agreements are signed on paper. This tool does not create certificate-based digital signatures.</p>
+      </div>
     </div>
 
     <!-- ================= LANDING: WHY / FAQ (the full comparison lives at /compare/) ================= -->
@@ -575,6 +678,10 @@
         </div>
         <div class="tb-spacer"></div>
         <div class="tb-group">
+          <button class="tool-btn panel-toggle" id="panelToggleBtn" type="button" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            Signatures
+          </button>
           <button class="btn small ghost" id="replaceBtn" type="button">Replace file</button>
           <button class="btn primary" id="downloadBtn" type="button">Download signed PDF</button>
         </div>
@@ -582,7 +689,7 @@
 
       <div class="work-main">
         <div class="pages-scroll" id="pagesScroll"><div id="pagesHost"></div></div>
-        <aside class="panel">
+        <aside class="panel" id="sidePanel">
           <h3>Signatures</h3>
           <p class="hint">Create a signature once, then place it as many times as you need — handy when several people sign the same document.</p>
           <div id="sigLibrary"></div>
@@ -593,6 +700,9 @@
           <ul class="field-list" id="fieldList"></ul>
           <button class="btn small danger" id="clearFieldsBtn" type="button">Remove all fields</button>
         </aside>
+      </div>
+      <div class="mobile-download-bar" id="mobileDownloadBar">
+        <button class="btn primary" id="mobileDownloadBtn" type="button">Download signed PDF</button>
       </div>
     </div>
 
@@ -807,6 +917,7 @@
           <button class="btn" id="donePreviewBtn" type="button">Preview here</button>
           <button class="btn ghost" id="doneClose" type="button">Keep editing</button>
         </div>
+        <p class="sub" id="doneStatus" hidden style="margin-top:14px; font-weight:700;"></p>
         <p class="sub" id="doneIosHint" hidden style="margin-top:14px;">On iPhone or iPad, the surest way to keep your copy: tap <strong>Share / Save to Files</strong> above, then <strong>Save to Files</strong>.</p>
         <p class="sub" style="margin-top:14px;">If Download seems to do nothing, you&rsquo;re probably viewing this inside an app that blocks file downloads. Use <strong>Share / Save to Files</strong> instead, or open this page in Chrome or Safari and download from there.</p>
       </div>
@@ -965,7 +1076,10 @@
       var toastTimer = null;
       function toast(msg) {
         var t = $("toast"); t.textContent = msg; t.classList.add("on");
-        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, 3200);
+        // On phones the toast sits at the top and clears quickly, so it
+        // never sits over the controls the user is about to touch.
+        var ms = (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) ? 2000 : 3200;
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, ms);
       }
       function uid() { return "f" + (state.seq++) + "_" + Date.now().toString(36); }
       function todayStr() {
@@ -1006,6 +1120,9 @@
 
       /* ---------------- Loading a document ---------------- */
       var dropzone = $("dropzone"), docInput = $("docInput");
+      if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+        $("dropHint").innerHTML = "Tap to choose a PDF or a photo of a document.<br />You can sign it yourself, or hand the device to whoever needs to sign.";
+      }
       $("browseBtn").addEventListener("click", function () { docInput.click(); });
       $("replaceBtn").addEventListener("click", function () {
         if ($("workView").classList.contains("on") && hasWork()) {
@@ -1127,6 +1244,7 @@
         $("docMeta").textContent = meta;
         $("dropView").style.display = "none";
         $("workView").classList.add("on");
+        document.body.classList.add("working"); // the signer owns the screen: no second (body) scrollbar
         sigSpotsPromise = null; // a new document: forget any detected signing spots
         renderPages(); renderFieldList(); renderLibrary();
         // The signer sits below the (now hidden) landing content, so bring
@@ -1884,6 +2002,11 @@
         a.click();
         setTimeout(function () { a.remove(); }, 600);
         toast("Download requested — if no file appears, use Share / Save to Files or Open PDF below.");
+        if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
+          var st = $("doneStatus");
+          st.textContent = "✓ Download started — look for " + readyName + " in your downloads, or tap Share / Save to Files above to keep it in Files.";
+          st.hidden = false;
+        }
       }
       function showReadySheet(bytes) {
         state.dirty = false; // the current work is captured in this PDF
@@ -1900,6 +2023,7 @@
         $("doneShare").hidden = !canShareFiles;
         $("doneIosHint").hidden = !(/iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
         $("donePreviewWrap").hidden = true;
+        $("doneStatus").hidden = true;
         $("donePreview").removeAttribute("src");
         $("doneOverlay").classList.add("on");
         // In a full browser tab this is all that's needed; where it is
@@ -1912,7 +2036,13 @@
           toast("Sharing isn't available here — try Download PDF or Open PDF instead.");
           return;
         }
-        navigator.share({ files: [readyFile], title: readyName }).catch(function (err) {
+        navigator.share({ files: [readyFile], title: readyName }).then(function () {
+          if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
+            var st = $("doneStatus");
+            st.textContent = "✓ Shared — if you chose Save to Files, your signed PDF is kept there.";
+            st.hidden = false;
+          }
+        }, function (err) {
           if (err && err.name === "AbortError") return; // the user closed the share sheet themselves
           toast("Sharing didn't work — try Download PDF or Open PDF instead.");
         });
@@ -1937,6 +2067,11 @@
       $("doneClose").addEventListener("click", function () { $("doneOverlay").classList.remove("on"); });
       $("doneOverlay").addEventListener("click", function (e) { if (e.target === $("doneOverlay")) $("doneOverlay").classList.remove("on"); });
 
+      $("panelToggleBtn").addEventListener("click", function () {
+        var open = $("sidePanel").classList.toggle("open");
+        this.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      $("mobileDownloadBtn").addEventListener("click", function () { $("downloadBtn").click(); });
       $("downloadBtn").addEventListener("click", function () {
         if (!window.PDFLib) { toast("PDF maker failed to load — check your connection and try again."); return; }
         var btn = this; btn.disabled = true; var old = btn.textContent; btn.textContent = "Building PDF…";
@@ -2743,6 +2878,20 @@
           loadPdfBytes(bytes, "sample-agreement.pdf");
         }).catch(function () { toast("The sample could not be created."); });
       }
+    })();
+    </script>
+    <!-- Handwriting-font preload: fetch all four self-hosted signature fonts
+         (latin and latin-ext subsets) as soon as the page loads, so a typed
+         signature or initials stamp renders in its chosen style even if the
+         network is cut afterwards. Without this, the fonts would only load
+         when the Type tab is first opened — too late if that happens offline. -->
+    <script>
+    (function () {
+      if (!(document.fonts && document.fonts.load)) return;
+      var sample = "Alex Example ÀÉÎÕÜàéîõüĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķŁłŃńŅņŇňŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž";
+      ["'Great Vibes'", "'Dancing Script'", "'Caveat'", "'Homemade Apple'"].forEach(function (fam) {
+        try { document.fonts.load("30px " + fam, sample); } catch (e) { /* best effort; capture re-awaits the font */ }
+      });
     })();
     </script>
     <!-- Anonymous usage counting — visits/downloads only, never documents.
