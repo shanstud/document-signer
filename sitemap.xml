@@ -7,6 +7,9 @@
     <loc>https://shanstud.github.io/document-signer/sign-pdf/</loc>
   </url>
   <url>
+    <loc>https://shanstud.github.io/document-signer/sign-pdf-no-upload/</loc>
+  </url>
+  <url>
     <loc>https://shanstud.github.io/document-signer/merge-pdf/</loc>
   </url>
   <url>
@@ -17,6 +20,9 @@
   </url>
   <url>
     <loc>https://shanstud.github.io/document-signer/mcp/</loc>
+  </url>
+  <url>
+    <loc>https://shanstud.github.io/document-signer/sign-pdf-with-claude/</loc>
   </url>
   <url>
     <loc>https://shanstud.github.io/document-signer/compare/</loc>
