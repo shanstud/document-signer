@@ -302,6 +302,7 @@
       .sheet-foot { display: flex; gap: 10px; margin-top: 20px; }
       .sheet-foot .btn { flex: 1; }
       .err { color: var(--danger); font-size: 14px; min-height: 20px; margin-top: 8px; }
+      .init-preview { font-size: 56px; line-height: 1.2; color: #14213d; min-height: 76px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); border-radius: 12px; margin-top: 12px; padding: 6px 10px; overflow: hidden; white-space: nowrap; }
 
       .toast {
         position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
@@ -529,6 +530,10 @@
           <button class="tool-btn" id="addSigBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 6.5-9S11 12 12 12s1.5-5 3-5 2 4 3 4"/><path d="M3 21h18"/></svg>
             Signature
+          </button>
+          <button class="tool-btn" id="addInitBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.4" r="2.5"/><path d="M12 7.9v4.6"/><path d="M8.6 12.5h6.8l.9 5H7.7z"/><path d="M4.5 21h15"/></svg>
+            Initials
           </button>
           <button class="tool-btn" id="addTextBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>
@@ -801,6 +806,23 @@
       </div>
     </div>
 
+    <!-- ================= INITIALS SHEET ================= -->
+    <div class="overlay" id="initOverlay" role="dialog" aria-modal="true" aria-labelledby="initTitle">
+      <div class="sheet">
+        <h2 id="initTitle">Your initials</h2>
+        <p class="sub">Type two to four characters and they become a stamp in the same handwriting style as a typed signature. Place it on this page, or on every page at once &mdash; then drag it to the exact spot.</p>
+        <label class="lbl" for="initInput">Initials</label>
+        <input type="text" id="initInput" placeholder="e.g. A.B." autocomplete="off" maxlength="6" />
+        <div class="init-preview" id="initPreview" aria-hidden="true">Your initials</div>
+        <div class="err" id="initErr"></div>
+        <div class="sheet-foot" style="flex-wrap:wrap;">
+          <button class="btn" id="initCancel" type="button">Cancel</button>
+          <button class="btn" id="initAllBtn" type="button">Place on every page</button>
+          <button class="btn primary" id="initUseBtn" type="button">Place on this page</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <!--
@@ -930,7 +952,7 @@
       function uid() { return "f" + (state.seq++) + "_" + Date.now().toString(36); }
       function todayStr() {
         var d = new Date();
-        return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
       }
 
       /* ---------------- Unsaved-work protection ----------------
@@ -1174,8 +1196,8 @@
           el.setAttribute("data-id", f.id);
           el.style.left = (f.x * 100) + "%"; el.style.top = (f.y * 100) + "%";
           el.style.width = (f.w * 100) + "%"; el.style.height = (f.h * 100) + "%";
-          if (f.type === "signature") {
-            var img = document.createElement("img"); img.src = f.img; img.alt = "Signature"; img.draggable = false;
+          if (f.type === "signature" || f.type === "initials") {
+            var img = document.createElement("img"); img.src = f.img; img.alt = f.type === "initials" ? "Initials" : "Signature"; img.draggable = false;
             el.appendChild(img);
           } else {
             var span = document.createElement("span"); span.className = "txt";
@@ -1265,13 +1287,13 @@
         var ul = $("fieldList"); ul.innerHTML = "";
         if (!state.fields.length) {
           var li0 = document.createElement("li");
-          li0.textContent = "Nothing placed yet — use the Signature, Text, Date or Tick buttons above.";
+          li0.textContent = "Nothing placed yet — use the Signature, Initials, Text, Date or Tick buttons above.";
           li0.style.cursor = "default"; ul.appendChild(li0); return;
         }
         state.fields.forEach(function (f) {
           var li = document.createElement("li");
           var tag = document.createElement("span"); tag.className = "tag";
-          tag.textContent = f.type === "signature" ? "Sign" : f.type;
+          tag.textContent = f.type === "signature" ? "Sign" : f.type === "initials" ? "Initials" : f.type;
           var label = document.createElement("span");
           label.textContent = (f.type === "signature" ? (f.name || "Signature") : f.text) + " · p." + (f.page + 1);
           var x = document.createElement("button"); x.className = "x"; x.type = "button"; x.textContent = "×";
@@ -1288,7 +1310,7 @@
       }
       $("clearFieldsBtn").addEventListener("click", function () {
         if (!state.fields.length) { toast("There are no fields to remove yet."); return; }
-        openConfirm("Remove all fields?", "Every signature, text, date and tick placed on this document will be removed. This can't be undone.", "Remove all fields", function () {
+        openConfirm("Remove all fields?", "Every signature, initials stamp, text, date and tick placed on this document will be removed. This can't be undone.", "Remove all fields", function () {
           state.fields = []; state.selectedId = null; state.dirty = true; refreshFieldDom(); renderFieldList();
           toast("All fields removed.");
         });
@@ -1299,11 +1321,102 @@
         addField({ type: "text", x: 0.12, y: 0.42, w: 0.34, h: 0.045, text: "Type here — double-tap to edit" });
       });
       $("addDateBtn").addEventListener("click", function () {
-        addField({ type: "date", x: 0.12, y: 0.5, w: 0.24, h: 0.045, text: todayStr() });
+        addField({ type: "date", x: 0.12, y: 0.5, w: 0.3, h: 0.045, text: todayStr() });
       });
       $("addCheckBtn").addEventListener("click", function () {
         addField({ type: "check", x: 0.12, y: 0.58, w: 0.05, h: 0.05, text: "✓" });
       });
+      /* ---------------- Initials stamp ----------------
+         Initials are captured exactly like a typed signature — the same
+         handwriting style, trimmed to a transparent PNG — then placed as
+         an image field, so they drag, resize and export through the same
+         machinery. "Every page" stamps the same image at the same spot on
+         every page in one go. */
+      function captureInitials(text) {
+        var draw = function () {
+          var c = document.createElement("canvas");
+          var ctx = c.getContext("2d");
+          var size = 110;
+          ctx.font = size + "px " + typeFont;
+          var tw = ctx.measureText(text).width;
+          c.width = Math.ceil(tw) + 48; c.height = Math.round(size * 1.7);
+          ctx = c.getContext("2d");
+          ctx.font = size + "px " + typeFont;
+          ctx.fillStyle = "#14213d"; ctx.textBaseline = "middle";
+          ctx.fillText(text, 24, c.height / 2 + 6);
+          var trimmed = trimCanvas(c);
+          return trimmed ? trimmed.toDataURL("image/png") : null;
+        };
+        if (document.fonts && document.fonts.load) {
+          var family = typeFont.split(",")[0].trim();
+          return document.fonts.load("110px " + family, text)
+            .then(function () { return document.fonts.ready; })
+            .then(draw, draw);
+        }
+        return Promise.resolve(draw());
+      }
+      function placeInitials(imgUrl, text, everyPage) {
+        var probe = new Image();
+        probe.onload = function () {
+          var aspect = probe.naturalHeight / Math.max(1, probe.naturalWidth);
+          var wFrac = 0.13;
+          var targets = [];
+          if (everyPage) { for (var i = 0; i < state.pageDims.length; i++) targets.push(i); }
+          else targets.push(Math.min(state.currentPage, state.pageDims.length - 1));
+          var firstId = null;
+          targets.forEach(function (p) {
+            var page = state.pageDims[p] || { w: 612, h: 792 };
+            var hFrac = Math.min(Math.max(wFrac * aspect * (page.w / page.h), 0.025), 0.12);
+            var f = { type: "initials", page: p, x: 0.82, y: Math.max(0.02, 0.94 - hFrac), w: wFrac, h: hFrac, img: imgUrl, text: text };
+            f.id = uid(); state.fields.push(f);
+            if (!firstId) firstId = f.id;
+          });
+          state.dirty = true;
+          state.selectedId = firstId;
+          refreshFieldDom(); renderFieldList();
+          var wrap = $("pagesHost").querySelector('.page-wrap[data-page="' + (everyPage ? 0 : state.currentPage) + '"]');
+          if (wrap) wrap.scrollIntoView({ block: "center", behavior: "smooth" });
+          toast(everyPage ? "Initials placed on every page — drag any of them to adjust." : "Initials placed — drag them to the right spot.");
+        };
+        probe.src = imgUrl;
+      }
+      function updateInitPreview() {
+        var prev = $("initPreview");
+        prev.style.fontFamily = typeFont;
+        prev.textContent = $("initInput").value.trim() || "Your initials";
+      }
+      function openInitSheet() {
+        $("initInput").value = "";
+        $("initErr").textContent = "";
+        updateInitPreview();
+        $("initOverlay").classList.add("on");
+        if (document.fonts && document.fonts.load) {
+          try { document.fonts.load("56px " + typeFont.split(",")[0].trim()); } catch (e) { /* preview falls back gracefully */ }
+        }
+        setTimeout(function () { $("initInput").focus(); }, 60);
+      }
+      function closeInitSheet() { $("initOverlay").classList.remove("on"); }
+      function submitInitials(everyPage) {
+        var text = $("initInput").value.trim().replace(/\s+/g, "");
+        if (!/^[A-Za-z][A-Za-z.]{1,3}$/.test(text)) {
+          $("initErr").textContent = "Please type 2 to 4 characters — letters and full stops only, like A.B.";
+          return;
+        }
+        $("initErr").textContent = "";
+        captureInitials(text).then(function (imgUrl) {
+          if (!imgUrl) { $("initErr").textContent = "Those initials could not be drawn — please try again."; return; }
+          closeInitSheet();
+          placeInitials(imgUrl, text, everyPage);
+        });
+      }
+      $("addInitBtn").addEventListener("click", openInitSheet);
+      $("initCancel").addEventListener("click", closeInitSheet);
+      $("initOverlay").addEventListener("click", function (e) { if (e.target === $("initOverlay")) closeInitSheet(); });
+      $("initInput").addEventListener("input", updateInitPreview);
+      $("initInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitInitials(false); } });
+      $("initUseBtn").addEventListener("click", function () { submitInitials(false); });
+      $("initAllBtn").addEventListener("click", function () { submitInitials(true); });
+
       $("zoomIn").addEventListener("click", function () { setZoom(state.zoom + 0.15); });
       $("zoomOut").addEventListener("click", function () { setZoom(state.zoom - 0.15); });
       function setZoom(z) {
@@ -1793,7 +1906,7 @@
             var place = fieldPlacement(page, f);
             // Text is rendered at the field's displayed size, then rotated
             // with everything else so it matches the preview exactly.
-            var pngUrl = f.type === "signature" ? f.img : textToPng(f.text, place.dispW * 3, place.dispH * 3, f.type === "check");
+            var pngUrl = (f.type === "signature" || f.type === "initials") ? f.img : textToPng(f.text, place.dispW * 3, place.dispH * 3, f.type === "check");
             return rotatePngDataUrl(pngUrl, -place.rot).then(function (finalUrl) {
               return doc.embedPng(dataUrlBytes(finalUrl)).then(function (im) {
                 page.drawImage(im, { x: place.x, y: place.y, width: place.w, height: place.h });
