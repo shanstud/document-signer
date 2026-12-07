@@ -102,7 +102,7 @@
       <h2 class="serif">What it can do</h2>
       <div class="cards">
         <div class="card"><h3>Sign by anchor</h3><p>“Sign where it says ‘Signature:’” — the connector finds the label on the page and places the signature beside it, on the line. If the label appears twice, it asks which one rather than guessing. Typed names or your own signature image; dates on request.</p></div>
-        <div class="card"><h3>Fill forms</h3><p>For PDFs with real form fields, the connector can list the fields and fill them — name, address, date, checkboxes — and hand you back the completed file.</p></div>
+        <div class="card"><h3>Fill forms</h3><p>For PDFs with real form fields, the connector can list the fields and fill them — name, address, date, checkboxes — and hand you back the completed file. Form filling works on PDFs with real fillable form fields. Scanned or flattened forms have no fields to fill — for those, sign and annotate as usual.</p></div>
         <div class="card"><h3>Merge, split, inspect</h3><p>Combine PDFs in order, extract page ranges or split every page into its own file, and check page counts and sizes before doing anything.</p></div>
       </div>
 
@@ -126,13 +126,13 @@
 
       <h2 class="serif">Local vs hosted — the honest difference</h2>
       <table class="ways">
-        <tr><th></th><th>Local (Claude Desktop extension)</th><th>Hosted connector (experimental)</th></tr>
+        <tr><th></th><th>Local (Claude Desktop extension)</th><th>Hosted connector</th></tr>
         <tr><td>Where files are processed</td><td>On your own computer</td><td>On the server hosting the connector</td></tr>
         <tr><td>Do files leave your device?</td><td><strong>No — 100% private</strong></td><td>Yes — they are processed on that server</td></tr>
         <tr><td>Install</td><td>One-click .mcpb</td><td>Zero install — just connect</td></tr>
         <tr><td>File retention</td><td>Your files, your disk</td><td>Uploads and results auto-delete within 1 hour</td></tr>
       </table>
-      <p>The hosted connector is <strong>experimental — a single-owner demo</strong>: the files and download links on it are for the owner’s own testing, and its access key is private and must not be shared. Until multi-user isolation exists, treat it as a demo of the workflow, not a public service.</p>
+      <p>The hosted connector is a real, free service: <strong>sign in with your own free key</strong> — your files are private to your key, processed on the server, and automatically deleted one hour after creation. Nobody else can see or download your files. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
       <p>One honest qualification for the local version: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
 
       <h2 class="serif">Other clients</h2>
@@ -140,6 +140,7 @@
 
       <div class="cta">
         <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Get the Claude Desktop extension</a>
+        <a class="btn" href="https://document-signer-mcp.onrender.com/get-key">Get your free hosted key</a>
       </div>
       <p class="fineprint">Document Signer places a visual signature, like signing a printed page — not a certified digital signature, with no identity verification or audit trail. The connector is instructed to confirm the document, the signer and the placement with you before it signs anything.</p>
     <script>
