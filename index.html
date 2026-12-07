@@ -434,6 +434,7 @@
       .claude-box details.howto p { margin: 10px 0 0; max-width: none; text-align: left; }
       .claude-box details.howto .way-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
       .claude-box details.howto code { word-break: break-all; }
+      .claude-box details.howto a.gh-link { color: #fff; }
       .claude-box .way .btn { margin-top: 12px; }
 
       /* ---------- Workspace: scroll lock + mobile signer ---------- */
@@ -582,7 +583,7 @@
           <p class="way-note">The key takes a minute to get. Step 2 opens Claude with the server address already filled in: click Continue, and Claude checks the server for a few seconds. On the next screen the name (Document Signer) and the sign-in method (API key) are already filled in for you — just paste your key into the API key box and click Confirm and add. Paste just the key: Claude adds the “Authorization: Bearer” part itself, and your key is stored securely and never shown again.</p>
           <p class="way-note">Prefer to add it by hand? In Claude, open Customize → Connectors → Add custom connector and paste this server address: <code>https://mcp.documentsigner.online/mcp</code></p>
           <p class="way-note">On a free Claude account? A free account can hold one custom connector.</p>
-          <p><a href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a></p>
+          <p><a class="gh-link" href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a></p>
         </details>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
       </div>
