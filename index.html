@@ -440,11 +440,24 @@
       body.working { overflow: hidden; }
       .panel-toggle { display: none; }
       .mobile-download-bar { display: none; }
+      .toolbar-fade { display: none; }
       @media (max-width: 640px) {
         /* One horizontal scrollable toolbar row */
         .toolbar { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .toolbar::-webkit-scrollbar { display: none; }
         .toolbar > * { flex: none; }
+        /* Right-edge hint that more tools sit off-screen to the right.
+           Position and height are set from JS to match the toolbar;
+           JS adds .off once the row has been scrolled to the end. */
+        .toolbar-fade {
+          display: flex; align-items: center; justify-content: flex-end;
+          position: fixed; right: 0; top: 0; height: 0; width: 52px; z-index: 31;
+          padding-right: 7px; pointer-events: none;
+          background: linear-gradient(to right, transparent, var(--surface) 62%);
+          color: var(--pen); font-size: 26px; font-weight: 700; line-height: 1;
+          opacity: 1; transition: opacity .25s;
+        }
+        .toolbar-fade.off { opacity: 0; }
         .tb-group { flex-wrap: nowrap; }
         .tb-spacer { display: none; }
         .panel-toggle { display: inline-flex; }
@@ -476,8 +489,12 @@
           background: var(--surface); border-top: 1px solid var(--line);
         }
         .mobile-download-bar .btn { flex: 1; min-height: 48px; font-size: 16px; }
-        /* Toasts sit at the top on phones, clear of every control */
-        .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)); }
+        /* Toasts sit at the bottom on phones — while signing, just above
+           the fixed Download bar (bar = 10px pad + 48px button + 10px pad
+           + safe-area) — so they never cover the toolbar's Signature
+           button at the top of the screen. */
+        .toast { top: auto; bottom: 22px; }
+        body.working .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
       }
     </style>
   </head>
@@ -491,7 +508,6 @@
         <h1 class="serif">Sign a PDF yourself in 30 seconds. The file never leaves your device.</h1>
         <p class="subline">Free · No account · No upload · <a href="https://github.com/shanstud/document-signer">Open source</a></p>
         <p class="lede">An open document signer anyone can use — plus a full set of PDF tools. Your files are never uploaded: everything happens right here on your device, and you download the finished result.</p>
-        <p class="maker">A free, open-source project</p>
         <div class="hero-cta">
           <button class="btn primary" id="sampleBtnHero" type="button">Try it now on the sample agreement</button>
         </div>
@@ -510,7 +526,7 @@
       <div class="proof-strip">
         <div class="proof-block">
           <h3>Works offline</h3>
-          <p>Load this page, turn off your Wi-Fi, then sign. It still works, because nothing is sent anywhere.</p>
+          <p>Load this page, turn off your Wi-Fi, then sign. It still works, because your file is never sent anywhere.</p>
         </div>
         <div class="proof-block">
           <h3>Nothing to hide</h3>
@@ -522,7 +538,7 @@
         </div>
       </div>
       <p class="steps-line">Open &middot; Sign &middot; Download</p>
-      <p class="tested-line">Tested hard before launch. Document Signer went through five rounds of independent testing. Every fault found was fixed, then tested again.</p>
+      <p class="tested-line">Every fix is public. <a href="https://github.com/shanstud/document-signer/commits" target="_blank" rel="noopener">See the change history &rarr;</a></p>
       <details class="check-toggle">
         <summary>Want to check that your file isn't uploaded?</summary>
         <p>Press F12 (or right-click &rarr; Inspect) and open the Network tab. Sign a document and download it. Look through the list. You won't find a request carrying your file. The only requests are the page itself, its code libraries and fonts, and a visit counter that sends an event name and nothing else.</p>
@@ -573,7 +589,7 @@
 
       <div class="tools-home">
         <h2 class="serif">PDF Tools</h2>
-        <p class="tools-sub">Six everyday PDF jobs, free and open — the same on-device promise as the signer. Nothing is uploaded, and no document contents are ever collected.</p>
+        <p class="tools-sub">Six everyday PDF jobs, free and open — the same on-device promise as the signer. Your files are never uploaded, and no document contents are ever collected.</p>
         <div class="tools-grid">
           <button class="tool-card" type="button" data-open-tool="merge">
             <svg class="t-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 8v8M9 13l3 3 3-3"/></svg>
@@ -615,7 +631,7 @@
       </div>
       <div class="privacy-block">
         <p>Your documents, signatures and entered names are never uploaded. When connected to the internet, document-free usage events are sent to a public counter.</p>
-        <p><strong>What we count:</strong> page visits and download clicks. Nothing else: no file contents, no file names, no signatures, no names. <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/visits" target="_blank" rel="noopener">See the public counters</a></p>
+        <p><strong>What we count:</strong> page visits and download clicks. Nothing else: no file contents, no file names, no signatures, no names. See the public counters: <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/visits" target="_blank" rel="noopener">Visits</a> · <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/downloads" target="_blank" rel="noopener">Downloads</a> · <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v1/signed-downloads" target="_blank" rel="noopener">Signed downloads</a></p>
         <p><strong>Every change is public</strong> — every fix and change to this tool is recorded with its date. <a href="https://github.com/shanstud/document-signer/commits" target="_blank" rel="noopener">Change history</a> · <a href="https://github.com/shanstud/document-signer/issues" target="_blank" rel="noopener">Issue tracker</a></p>
         <p><strong>What it isn't:</strong> signatures here are drawn or typed images placed on the page, the way most everyday agreements are signed on paper. This tool does not create certificate-based digital signatures.</p>
       </div>
@@ -686,6 +702,7 @@
           <button class="btn primary" id="downloadBtn" type="button">Download signed PDF</button>
         </div>
       </div>
+      <div class="toolbar-fade" id="toolbarFade" aria-hidden="true"><span>&rsaquo;</span></div>
 
       <div class="work-main">
         <div class="pages-scroll" id="pagesScroll"><div id="pagesHost"></div></div>
@@ -1076,11 +1093,34 @@
       var toastTimer = null;
       function toast(msg) {
         var t = $("toast"); t.textContent = msg; t.classList.add("on");
-        // On phones the toast sits at the top and clears quickly, so it
-        // never sits over the controls the user is about to touch.
+        // The toast sits at the bottom of the screen — on phones just
+        // above the fixed Download bar — so it never covers the toolbar
+        // controls the user is about to touch. It clears a little faster
+        // on phones.
         var ms = (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) ? 2000 : 3200;
         clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, ms);
       }
+
+      /* ---------------- Toolbar scroll hint (phones) ----------------
+         On narrow screens the toolbar is one scrollable row and the
+         tools to the right start off-screen with no hint they exist.
+         A fade + chevron is pinned over the toolbar's right edge; it
+         disappears once the row has been scrolled to the end (or when
+         there is nothing off-screen). */
+      var toolbarEl = document.querySelector(".toolbar");
+      var toolbarFade = $("toolbarFade");
+      function updateToolbarFade() {
+        if (!toolbarEl || !toolbarFade) return;
+        var narrow = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
+        if (!narrow || !$("workView").classList.contains("on")) { toolbarFade.classList.add("off"); return; }
+        var r = toolbarEl.getBoundingClientRect();
+        toolbarFade.style.top = r.top + "px";
+        toolbarFade.style.height = r.height + "px";
+        var atEnd = toolbarEl.scrollWidth - toolbarEl.clientWidth - toolbarEl.scrollLeft <= 2;
+        toolbarFade.classList.toggle("off", atEnd);
+      }
+      if (toolbarEl) toolbarEl.addEventListener("scroll", updateToolbarFade, { passive: true });
+      window.addEventListener("resize", updateToolbarFade);
       function uid() { return "f" + (state.seq++) + "_" + Date.now().toString(36); }
       function todayStr() {
         var d = new Date();
@@ -1251,6 +1291,7 @@
         // it into view — without this the page appears not to respond.
         $("workView").scrollIntoView({ block: "start" });
         $("pagesScroll").scrollTop = 0;
+        updateToolbarFade();
         toast("Document loaded — add a signature to get started.");
       }
 
@@ -2176,7 +2217,8 @@
          Six browser-only tools built on the same two libraries the signer
          already loads (pdf-lib to build PDFs, PDF.js to render them).
          Files are read, processed and downloaded entirely on the device —
-         nothing is uploaded and nothing is collected, same as signing. */
+         files are never uploaded and no document contents are collected,
+         same as signing. */
       function fmtBytes(n) {
         if (n < 1024) return n + " B";
         if (n < 1048576) return (Math.round(n / 102.4) / 10) + " KB";
