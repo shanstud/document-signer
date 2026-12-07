@@ -80,6 +80,8 @@
       table.ways tr:last-child td { border-bottom: none; }
       footer.site { margin-top: 54px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); text-align: center; line-height: 1.7; }
       footer.site a { font-weight: 600; text-decoration: none; }
+      .card .btn { margin-top: 12px; }
+      details .btn { margin: 6px 6px 2px 0; }
       @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } }
     </style>
   </head>
@@ -93,11 +95,19 @@
       <div class="kicker">For Claude &amp; MCP</div>
       <h1 class="serif">Document Signer for Claude</h1>
       <p class="lede">An MCP connector that lets your AI assistant do the PDF jobs for you: sign where it says “Signature:”, fill in form fields, merge, split and inspect PDFs — by asking in plain words. Free and open source.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Download for Claude Desktop — one click</a>
-        <a class="btn" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Document%20Signer&amp;connectorUrl=https%3A%2F%2Fdocument-signer-mcp.onrender.com%2Fmcp" target="_blank" rel="noopener">Add to Claude — hosted, no install</a>
-        <a class="btn" href="https://github.com/shanstud/document-signer-mcp">See it on GitHub</a>
+      <div class="cards">
+        <div class="card">
+          <h3>On your computer</h3>
+          <p>Files stay on your machine.</p>
+          <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Download for Claude Desktop</a>
+        </div>
+        <div class="card">
+          <h3>No install</h3>
+          <p>Files are processed on our server and deleted after an hour.</p>
+          <a class="btn" href="https://document-signer-mcp.onrender.com/get-key">Get a free key (name and email needed)</a>
+        </div>
       </div>
+      <p>Prefer to read the code first? <a href="https://github.com/shanstud/document-signer-mcp">See it on GitHub</a>.</p>
       <p>Also listed in the official MCP Registry as <strong>io.github.shanstud/document-signer</strong>. Windows, Mac &amp; Linux. The extension installs with the <em>uv</em> runtime — no Python setup.</p>
 
       <h2 class="serif">What it can do</h2>
@@ -133,10 +143,13 @@
         <tr><td>Install</td><td>One-click .mcpb</td><td>Zero install — just connect</td></tr>
         <tr><td>File retention</td><td>Your files, your disk</td><td>Uploads and results auto-delete within 1 hour</td></tr>
       </table>
-      <p>The hosted connector is a real, free service: <strong>sign in with your own free key</strong> — your files are private to your key, processed on the server, and automatically deleted one hour after creation. Nobody else can list or open your files through the service. One honest exception: when a job finishes, the result includes a download link, and anyone who has that link can open it until it expires (one hour after creation) — share it the way you would share the file itself. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
-      <p>Connecting takes two steps: get your free key, then use an <strong>Add to Claude</strong> button on this page — it opens Claude with the server address already filled in. Click Continue, and Claude checks the server for a few seconds. On the next screen the name (Document Signer) and the sign-in method (API key) are already filled in for you — just paste your key into the API key box and click Confirm and add. Paste just the key: Claude adds the “Authorization: Bearer” part itself, and your key is stored securely and never shown again.</p>
-      <p>Prefer to add it by hand? In Claude, open Customize → Connectors → Add custom connector and paste this server address: <code>https://document-signer-mcp.onrender.com/mcp</code>. On a free Claude account? A free account can hold one custom connector.</p>
-      <p>One honest qualification for the local version: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
+      <details>
+        <summary>How to add it</summary>
+        <p>The hosted connector is a real, free service: <strong>sign in with your own free key</strong> — your files are private to your key, processed on the server, and automatically deleted one hour after creation. Nobody else can list or open your files through the service. One honest exception: when a job finishes, the result includes a download link, and anyone who has that link can open it until it expires (one hour after creation) — share it the way you would share the file itself. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
+        <p>Connecting takes two steps: get your free key, then use an <strong>Add to Claude</strong> button on this page — it opens Claude with the server address already filled in. Click Continue, and Claude checks the server for a few seconds. On the next screen the name (Document Signer) and the sign-in method (API key) are already filled in for you — just paste your key into the API key box and click Confirm and add. Paste just the key: Claude adds the “Authorization: Bearer” part itself, and your key is stored securely and never shown again.</p>
+        <p>Prefer to add it by hand? In Claude, open Customize → Connectors → Add custom connector and paste this server address: <code>https://document-signer-mcp.onrender.com/mcp</code>. On a free Claude account? A free account can hold one custom connector.</p>
+        <p>One honest qualification for the local version: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
+      </details>
 
       <h2 class="serif">Other clients</h2>
       <p>Claude Code, Cursor and VS Code can all run the same server — copy-paste configuration snippets for each are in the <a href="https://github.com/shanstud/document-signer-mcp#quick-start-local--claude-desktop-claude-code-cursor-vs-code">README on GitHub</a>, along with Docker and remote-hosting options and the security notes you should read before exposing the HTTP mode.</p>
