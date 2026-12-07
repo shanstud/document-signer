@@ -26,7 +26,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Free document signer and PDF tools that work entirely on your device. Sign a PDF, or merge, split, organize, convert and compress PDFs. No account — your files are never uploaded." />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Document Signer — Free Docusign Alternative: Sign PDFs in Your Browser, No Upload, No Account</title>
     <meta name="description" content="A free, open-source Docusign alternative for signing your own documents: sign PDFs right in your browser. No account, no upload, no envelope limits — your document never leaves your device. Sending with Docusign runs $10–$65 per user/month with envelope caps; this is $0, with no account and no upload." />
     <link rel="canonical" href="https://shanstud.github.io/document-signer/" />
@@ -34,6 +37,7 @@
     <meta property="og:title" content="Document Signer — the free, no-upload Docusign alternative" />
     <meta property="og:description" content="Sign PDFs in your browser. No account, no upload, no envelope limits, $0. Your document never leaves your device." />
     <meta property="og:url" content="https://shanstud.github.io/document-signer/" />
+    <meta property="og:image" content="https://shanstud.github.io/document-signer/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Document Signer — free Docusign alternative, no upload" />
     <meta name="twitter:description" content="Sign PDFs in your browser for $0. No account, no envelope limits — and your document never leaves your device." />
@@ -371,6 +375,15 @@
       .thumb-card .pnum { font-size: 12.5px; color: #4c5563; font-weight: 700; margin-right: auto; }
       .thumb-card[draggable="true"] { cursor: grab; }
       .thumb-card.drag-over { outline: 2px solid var(--pen); outline-offset: 2px; }
+      .brand-logo { display: block; width: 88px; height: 88px; border-radius: 20px; margin: 0 auto 16px; box-shadow: 0 6px 22px rgba(20,33,61,.18); }
+      .claude-box { max-width: 880px; margin: 36px auto 0; background: #14213d; color: #f4f1ea; border-radius: 16px; padding: 30px 30px 26px; text-align: center; }
+      .claude-box img { width: 64px; height: 64px; border-radius: 14px; margin-bottom: 12px; }
+      .claude-box h2 { color: #fff; margin: 0 0 10px; font-size: 30px; }
+      .claude-box p { margin: 0 auto 18px; max-width: 620px; color: #d9dee9; line-height: 1.55; }
+      .claude-box .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .claude-box .btn { background: transparent; color: #fff; border: 1.5px solid #8fa3c8; text-decoration: none; }
+      .claude-box .btn.primary { background: #f4f1ea; color: #14213d; border-color: #f4f1ea; }
+      .claude-box .fine { margin: 16px auto 0; font-size: 13px; color: #93a3c0; }
     </style>
   </head>
   <body>
@@ -378,6 +391,7 @@
     <!-- ================= DROP VIEW ================= -->
     <div class="drop-wrap" id="dropView">
       <div class="intro">
+        <img class="brand-logo" src="icon-512.png" alt="Document Signer shield logo" />
         <div class="kicker">Free &amp; open — no account · your document stays on your device</div>
         <h1 class="serif">Drop in a document.<br />Sign it. Download it.</h1>
         <p class="lede">An open document signer anyone can use — plus a full set of PDF tools. Your files are never uploaded: everything happens right here on your device, and you download the finished result.</p>
@@ -399,6 +413,17 @@
       </div>
 
       <div class="sample-row">No document handy? <button type="button" id="sampleBtn">Open a sample agreement</button> to try it out.</div>
+
+      <div class="claude-box">
+        <img src="icon-512.png" alt="Document Signer shield logo" />
+        <h2 class="serif">Use Claude? Document Signer plugs straight in.</h2>
+        <p>Install it into Claude Desktop with one click, then just ask Claude to sign, merge, split or check a PDF. Free and open source — and your files stay on your computer, never uploaded.</p>
+        <div class="row">
+          <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/download/v1.0.1/document-signer.mcpb">Download for Claude Desktop</a>
+          <a class="btn" href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a>
+        </div>
+        <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
+      </div>
 
       <div class="tools-home">
         <h2 class="serif">PDF Tools</h2>
