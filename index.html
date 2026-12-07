@@ -387,7 +387,7 @@
       .subline { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--pen); margin: 2px 0 8px; }
       .maker { font-size: 13.5px; color: var(--ink-soft); margin: 4px 0 0; }
       .maker a { color: var(--pen); font-weight: 600; }
-      .demo-video { display: block; margin: 36px auto 6px; height: min(520px, 148vw); max-width: 88vw; border-radius: 16px; background: #14213d; box-shadow: 0 12px 32px rgba(20,33,61,.25); }
+      .demo-video { display: block; margin: 28px auto 6px; height: min(520px, 148vw); max-width: 88vw; border-radius: 16px; background: #14213d; box-shadow: 0 12px 32px rgba(20,33,61,.25); }
       .video-cap { text-align: center; font-size: 14px; color: var(--ink-soft); margin: 6px auto 0; }
       .claude-box .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px auto 0; max-width: 720px; text-align: left; }
       .claude-box .way { border: 1px solid #3a4a6b; border-radius: 12px; padding: 14px 16px; background: rgba(255,255,255,.04); }
@@ -410,6 +410,9 @@
         <p class="maker">Built by <a href="https://github.com/shanstud">Zee Lalani</a></p>
       </div>
 
+      <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
+      <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
+
       <div class="dropzone" id="dropzone">
         <svg class="nib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
         <h2>Drop your document here</h2>
@@ -424,9 +427,6 @@
         <div class="step"><div class="num">2</div><h3>Sign &amp; fill</h3><p>Draw, type or upload a signature, then drag it onto the page. Add names, dates and text anywhere.</p></div>
         <div class="step"><div class="num">3</div><h3>Download the PDF</h3><p>Your added signatures and fields are embedded into the finished PDF, ready to send.</p></div>
       </div>
-
-      <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
-      <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
 
       <div class="sample-row">No document handy? <button type="button" id="sampleBtn">Try it with a sample PDF</button> — our sample contract, loaded straight into the signer.</div>
 
@@ -445,7 +445,7 @@
           </div>
           <div class="way">
             <h3>Hosted connector — zero install</h3>
-            <p>Hosted — zero install: sign in with your own free key; your files are private to your key, processed on the server, and automatically deleted one hour after creation. Convenient, but not the same never-leaves-your-device promise as the local version. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
+            <p>Hosted — zero install: sign in with your own free key; your files are private to your key, processed on the server, and automatically deleted one hour after creation. Finished files come back as a download link that anyone who has the link can open until it expires (one hour) — share it the way you would share the file itself. Convenient, but not the same never-leaves-your-device promise as the local version. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
           </div>
         </div>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
@@ -493,8 +493,7 @@
           </button>
         </div>
       </div>
-      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. This page uses a third-party counter (Abacus) to record page visits and download-button clicks. Those requests contain only an event name — not document contents, signatures, filenames or entered names. The counter, our hosting provider and the library/font providers may receive standard network information such as your IP address and browser details when your browser connects to them. Usage totals are public, and count events — not verified unique people or completed downloads. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
-      <p class="fineprint" id="usageLine" hidden>Usage so far (visits &amp; download clicks — totals are events, not unique people): <span id="usageVisits">—</span> visits · <span id="usageDownloads">—</span> downloads so far.</p>
+      <p class="fineprint">Signatures are drawn or typed images placed on the document — the same way most everyday agreements get signed on paper. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service.<br />Privacy: your documents and files — for signing and for every PDF tool — are processed entirely on your device and are never uploaded. This page uses a third-party counter (Abacus) to record page visits and download-button clicks. Those requests contain only an event name — not document contents, signatures, filenames or entered names. The counter, our hosting provider and the library/font providers may receive standard network information such as your IP address and browser details when your browser connects to them. The counts record events — not verified unique people or completed downloads — and are not displayed on this page. The PDF engine that processes your files runs entirely from this file. The open-source code libraries and handwriting fonts it uses load from public CDNs, with integrity checks on the library scripts.</p>
     </div>
 
     <!-- ================= LANDING: WHY / FAQ (the full comparison lives at /compare/) ================= -->
@@ -513,7 +512,7 @@
         <details><summary>What is an "envelope", and why does it matter?</summary><p>Docusign's unit of billing: an envelope is a transaction — one or more documents, their recipients and signature fields — sent through Docusign's hosted service to other people, and counted once it's sent whether or not anyone signs. Documents you sign yourself inside Docusign ("Sign a Document") don't count. Plan allowances (5/month on Personal; 100/user/year on Standard and Business Pro) are measured in envelopes, and on Standard and Business Pro going over is billed per envelope. Document Signer has no equivalent — the concept only exists because the processing happens on their servers, for a fee.</p></details>
       </div>
 
-      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.<br />Guides: <a href="sign-pdf/">Sign a PDF without uploading it</a> · <a href="merge-pdf/">Merge PDF</a> · <a href="split-pdf/">Split PDF</a> · <a href="compress-pdf/">Compress PDF</a> · <a href="mcp/">Document Signer for Claude</a> · <a href="compare/">Document Signer vs DocuSign</a><br /><a href="https://github.com/shanstud/document-signer/issues">Feedback — tell us what broke or what's missing</a></footer>
+      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.<br />Guides: <a href="sign-pdf/">Sign a PDF without uploading it</a> · <a href="merge-pdf/">Merge PDF</a> · <a href="split-pdf/">Split PDF</a> · <a href="compress-pdf/">Compress PDF</a> · <a href="mcp/">Document Signer for Claude</a> · <a href="compare/">Document Signer vs DocuSign</a><br /><a href="https://github.com/shanstud/document-signer/issues">Feedback — tell us what broke or what's missing</a> · <a href="privacy/">Privacy &amp; terms</a></footer>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
@@ -2459,18 +2458,14 @@
     })();
     </script>
     <!-- Anonymous usage counting — visits/downloads only, never documents.
-         Counters are public/readable at abacus.jasoncameron.dev/get/document-signer-shanstud-v1/<key> -->
+         Counts are kept privately by the maker (Abacus namespace
+         document-signer-shanstud-v1); totals are NOT displayed on the page. -->
     <script>
     (function () {
       var NS = "document-signer-shanstud-v1";
       var BASE = "https://abacus.jasoncameron.dev";
       function hit(key) {
         try { fetch(BASE + "/hit/" + NS + "/" + key, { keepalive: true }).catch(function () {}); } catch (e) {}
-      }
-      function get(key, el) {
-        fetch(BASE + "/get/" + NS + "/" + key).then(function (r) { return r.json(); }).then(function (j) {
-          if (j && typeof j.value === "number" && el) { el.textContent = j.value.toLocaleString(); document.getElementById("usageLine").hidden = false; }
-        }).catch(function () {});
       }
       hit("visits");
       document.addEventListener("click", function (ev) {
@@ -2481,12 +2476,6 @@
         if (el.id === "downloadBtn" || el.id === "doneDownload") hit("signed-downloads");
         hit("downloads");
       }, true);
-      window.addEventListener("load", function () {
-        setTimeout(function () {
-          get("visits", document.getElementById("usageVisits"));
-          get("downloads", document.getElementById("usageDownloads"));
-        }, 800);
-      });
     })();
     </script>
   </body>
