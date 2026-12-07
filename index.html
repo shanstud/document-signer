@@ -390,6 +390,11 @@
       .subline { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--pen); margin: 2px 0 8px; }
       .maker { font-size: 13.5px; color: var(--ink-soft); margin: 4px 0 0; }
       .maker a { color: var(--pen); font-weight: 600; }
+      .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 2px; }
+      .hero-cta-note { font-size: 13.5px; color: var(--ink-soft); margin: 8px 0 0; }
+      .claude-box .way .way-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .claude-box .way .way-note { margin-top: 10px; font-size: 13px; }
+      .claude-box .way .way-note code { word-break: break-all; }
       .demo-video { display: block; margin: 28px auto 6px; height: min(520px, 148vw); max-width: 88vw; border-radius: 16px; background: #14213d; box-shadow: 0 12px 32px rgba(20,33,61,.25); }
       .video-cap { text-align: center; font-size: 14px; color: var(--ink-soft); margin: 6px auto 0; }
       .claude-box .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px auto 0; max-width: 720px; text-align: left; }
@@ -411,6 +416,10 @@
         <p class="subline">Free · No account · No upload · Open source</p>
         <p class="lede">An open document signer anyone can use — plus a full set of PDF tools. Your files are never uploaded: everything happens right here on your device, and you download the finished result.</p>
         <p class="maker">A free, open-source project</p>
+        <div class="hero-cta">
+          <button class="btn primary" id="sampleBtnHero" type="button">Try it now on the sample agreement</button>
+        </div>
+        <p class="hero-cta-note">The sample opens straight in the signer: add a signature and download it, in about 20 seconds.</p>
       </div>
 
       <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
@@ -448,7 +457,14 @@
           </div>
           <div class="way">
             <h3>Hosted connector — zero install</h3>
-            <p>Hosted — zero install: sign in with your own free key; your files are private to your key, processed on the server, and automatically deleted one hour after creation. Finished files come back as a download link that anyone who has the link can open until it expires (one hour) — share it the way you would share the file itself. Convenient, but not the same never-leaves-your-device promise as the local version. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
+            <p>Hosted — zero install: sign in with your own free key; your files are private to your key, processed on the server, and automatically deleted one hour after creation. Finished files come back as a download link that anyone who has the link can open until it expires (one hour) — share it the way you would share the file itself. Convenient, but not the same never-leaves-your-device promise as the local version.</p>
+            <div class="way-cta">
+              <a class="btn small" href="https://document-signer-mcp.onrender.com/get-key">Step 1 · Get your free key</a>
+              <a class="btn small primary" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Document%20Signer&amp;connectorUrl=https%3A%2F%2Fdocument-signer-mcp.onrender.com%2Fmcp" target="_blank" rel="noopener">Step 2 · Add to Claude</a>
+            </div>
+            <p class="way-note">The key takes a minute to get. Step 2 opens Claude with the server address already filled in: click Continue, and Claude checks the server for a few seconds. On the next screen the name (Document Signer) and the sign-in method (API key) are already filled in for you — just paste your key into the API key box and click Confirm and add. Paste just the key: Claude adds the “Authorization: Bearer” part itself, and your key is stored securely and never shown again.</p>
+            <p class="way-note">Prefer to add it by hand? In Claude, open Customize → Connectors → Add custom connector and paste this server address: <code>https://document-signer-mcp.onrender.com/mcp</code></p>
+            <p class="way-note">On a free Claude account? A free account can hold one custom connector.</p>
           </div>
         </div>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
@@ -509,7 +525,7 @@
       <div class="faq">
         <details><summary>Is Document Signer really free?</summary><p>Yes — free and open source under the MIT licence. No plans, no per-document charges, nothing to renew, because there is no account and no server processing your documents: the work happens in your own browser.</p></details>
         <details><summary>How many documents can I sign?</summary><p>As many as you like. There are no envelope limits and no counter on your documents.</p></details>
-        <details><summary>Is my document uploaded anywhere?</summary><p>No. Your file is opened, signed and downloaded entirely on your device. This page counts anonymous page visits and download clicks (never documents, signatures or filenames), and hosting/CDN providers may see standard network information such as your IP address — but your document itself never leaves your device.</p></details>
+        <details><summary>Is my document uploaded anywhere?</summary><p>No. Your file is opened, signed and downloaded entirely on your device. This page counts anonymous page visits and download clicks (never documents, signatures or filenames), and hosting/CDN providers may see standard network information such as your IP address — but your document itself never leaves your device. One more detail: if you sign the built-in sample agreement, that download is counted separately — still anonymously, and still with no file data — so sample tries never mix into the real signing numbers.</p></details>
         <details><summary>Is this a certified digital signature?</summary><p>No. Document Signer places a visual signature, like signing a printed page. It is not a certificate-backed digital signature, and it provides no identity verification or audit trail. If your situation requires those, use a full e-signature service.</p></details>
         <details><summary>Can I send a document to someone else to sign?</summary><p>Not remotely. Document Signer signs on the device in front of you — hand the device to the signer, or sign and send them the finished file yourself.</p></details>
         <details><summary>What is an "envelope", and why does it matter?</summary><p>Docusign's unit of billing: an envelope is a transaction — one or more documents, their recipients and signature fields — sent through Docusign's hosted service to other people, and counted once it's sent whether or not anyone signs. Documents you sign yourself inside Docusign ("Sign a Document") don't count. Plan allowances (5/month on Personal; 100/user/year on Standard and Business Pro) are measured in envelopes, and on Standard and Business Pro going over is billed per envelope. Document Signer has no equivalent — the concept only exists because the processing happens on their servers, for a fee.</p></details>
@@ -1016,6 +1032,7 @@
       function loadFile(file) {
         var name = file.name || "document";
         state.fileName = name.replace(/\.[^.]+$/, "");
+        window.__dsSample = false; // a real document: its signings count as signed-downloads
         if (file.type === "application/pdf" || /\.pdf$/i.test(name)) {
           file.arrayBuffer().then(function (buf) { loadPdfBytes(new Uint8Array(buf), name); })
             .catch(function () { toast("Could not read that file."); });
@@ -2564,7 +2581,8 @@
       });
 
       /* ---------------- Sample document ---------------- */
-      $("sampleBtn").addEventListener("click", function () {
+      function loadSample() {
+        window.__dsSample = true; // sample signings are counted separately (signed-sample)
         // Preferred: the real sample contract PDF that ships with the site,
         // loaded straight into the signer.
         fetch("sample-contract.pdf").then(function (r) {
@@ -2574,10 +2592,13 @@
           state.fileName = "sample-contract";
           loadPdfBytes(new Uint8Array(buf), "sample-contract.pdf");
         }).catch(function () { loadGeneratedSample(); });
-      });
+      }
+      $("sampleBtn").addEventListener("click", loadSample);
+      $("sampleBtnHero").addEventListener("click", loadSample);
       // Fallback (e.g. the page was opened from a bare file with no sibling
       // sample PDF): generate a simple agreement in the browser instead.
       function loadGeneratedSample() {
+        window.__dsSample = true; // generated fallback is still the sample (signed-sample)
         if (!window.PDFLib) { toast("Sample needs the PDF library — check your connection and try again."); return; }
         var PDFDocument = PDFLib.PDFDocument, StandardFonts = PDFLib.StandardFonts, rgb = PDFLib.rgb;
         PDFDocument.create().then(function (doc) {
@@ -2622,6 +2643,8 @@
     })();
     </script>
     <!-- Anonymous usage counting — visits/downloads only, never documents.
+         Signings of the built-in sample are counted under their own key
+         (signed-sample) so they never mix with real signings (signed-downloads).
          Counts are kept privately by the maker (Abacus namespace
          document-signer-shanstud-v1); totals are NOT displayed on the page. -->
     <script>
@@ -2637,7 +2660,7 @@
         if (!el) return;
         if (el.hasAttribute && el.hasAttribute("data-zipdl")) return; // the ZIP anchor's own click already counted
         if (el.hasAttribute && el.hasAttribute("data-autodl")) return; // programmatic anchor fired by triggerDownload — the button click was already counted
-        if (el.id === "downloadBtn" || el.id === "doneDownload") hit("signed-downloads");
+        if (el.id === "downloadBtn" || el.id === "doneDownload") hit(window.__dsSample ? "signed-sample" : "signed-downloads");
         hit("downloads");
       }, true);
     })();
