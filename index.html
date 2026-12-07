@@ -444,8 +444,8 @@
             <p>Installs on your own computer and runs there. 100% private: your files never leave your computer. The honest qualification: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
           </div>
           <div class="way">
-            <h3>Hosted connector — zero install (experimental)</h3>
-            <p>Connects straight into Claude in the cloud, nothing to install. Files are processed on the server and auto-delete within an hour — convenient, but not the same never-leaves-your-device promise as the local version. <strong>Experimental — a single-owner demo:</strong> the files and download links on it are for the owner's own testing, and its access key is private — it must not be shared.</p>
+            <h3>Hosted connector — zero install</h3>
+            <p>Hosted — zero install: sign in with your own free key; your files are private to your key, processed on the server, and automatically deleted one hour after creation. Convenient, but not the same never-leaves-your-device promise as the local version. <a href="https://document-signer-mcp.onrender.com/get-key">Get your free key</a> — it takes a minute, and the key page walks you through adding the connector to Claude.</p>
           </div>
         </div>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
@@ -497,15 +497,11 @@
       <p class="fineprint" id="usageLine" hidden>Usage so far (visits &amp; download clicks — totals are events, not unique people): <span id="usageVisits">—</span> visits · <span id="usageDownloads">—</span> downloads so far.</p>
     </div>
 
-    <!-- ================= LANDING: WHY / COMPARISON / FAQ ================= -->
+    <!-- ================= LANDING: WHY / FAQ (the full comparison lives at /compare/) ================= -->
     <div class="landing" id="why">
-      <h2 class="serif">Why people look for a Docusign alternative</h2>
-      <p>Most people don't need an agreement-management platform. They need one document signed. Docusign's own pricing page (US$, December 2026) shows what that costs there — A 2026 analysis of public complaints — published by Papersign, itself an e-signature provider, so treat it as an interested source — kept 191 Docusign complaints from Trustpilot, Reddit and Hacker News; the top themes were cancellation, renewals and refunds (39%), support (15%), and price and sending limits (13%). It is a sample of public complaints, not a survey of all customers.</p>
-      <div class="cards">
-        <div class="card"><div class="big">$0</div><h3>No subscription</h3><p>Docusign signs your own documents on a free account — but an account is required, and sending documents to others starts at Personal, $10/month billed annually ($15 month-to-month); Standard is $25 and Business Pro $40 per user/month. Document Signer needs no account at all, and there is nothing to renew.</p></div>
-        <div class="card"><div class="big">No cap</div><h3>No envelope limits</h3><p>Docusign counts "envelopes" — documents sent to others for signature: Personal includes 5 a month; Standard and Business Pro include 100 per user per year, an envelope counts once sent, signed or not, and going over on Standard and Business Pro is billed per envelope. (Documents you sign yourself in Docusign don't count.) Here, there is no counter at all.</p></div>
-        <div class="card"><div class="big">No upload</div><h3>Your document stays yours</h3><p>Signing with Docusign — free account or paid plan — means uploading your documents to Docusign's servers. Document Signer runs entirely in your browser — your file is opened, signed and downloaded on your own device, and never sent anywhere.</p></div>
-      </div>
+      <h2 class="serif">Document Signer vs Docusign</h2>
+      <p>Most people don't need an agreement-management platform — they need one document signed. Document Signer does that one job free, in your browser, with no account and no upload. Docusign is built for a different job: sending documents to other people, tracking them and keeping a full audit trail. Different tools for different jobs.</p>
+      <p><a href="compare/">Read the honest side-by-side comparison &rarr;</a></p>
 
       <h2 class="serif">Questions</h2>
       <div class="faq">
@@ -517,22 +513,7 @@
         <details><summary>What is an "envelope", and why does it matter?</summary><p>Docusign's unit of billing: an envelope is a transaction — one or more documents, their recipients and signature fields — sent through Docusign's hosted service to other people, and counted once it's sent whether or not anyone signs. Documents you sign yourself inside Docusign ("Sign a Document") don't count. Plan allowances (5/month on Personal; 100/user/year on Standard and Business Pro) are measured in envelopes, and on Standard and Business Pro going over is billed per envelope. Document Signer has no equivalent — the concept only exists because the processing happens on their servers, for a fee.</p></details>
       </div>
 
-      <h2 class="serif">Document Signer vs Docusign, side by side</h2>
-      <table class="compare">
-        <tr><th></th><th>Document Signer</th><th>Docusign eSignature</th></tr>
-        <tr><td>Price</td><td>Free, open source (MIT)</td><td>Personal $10/mo billed annually, $11/mo on an annual plan billed monthly, $15 month-to-month; Standard $25 / $30 / $45 per user; Business Pro $40 / $45 / $65 per user</td></tr>
-        <tr><td>Signing limit</td><td>No limits imposed by the tool — no envelopes, no counters</td><td>Personal: 5 envelopes/month, hard cap. Standard &amp; Business Pro: 100 envelopes/user/year (10/month on monthly billing); going over is billed per envelope</td></tr>
-        <tr><td>Account</td><td>None — open the page and sign</td><td>Free account required to sign your own documents; a paid subscription is required to send documents to others</td></tr>
-        <tr><td>Where your document goes</td><td>Nowhere — processed on your device only</td><td>Uploaded to Docusign's service inside an envelope</td></tr>
-        <tr><td>Signing on the spot</td><td>Yes — sign yourself, or hand the device to the signer</td><td>Designed around sending to remote signers</td></tr>
-        <tr><td>Send, track &amp; remind remote signers</td><td>No — sign here, then share the finished file yourself</td><td>Yes — its core workflow</td></tr>
-        <tr><td>Audit trail &amp; identity checks</td><td>No audit trail — a visual signature only, no identity verification</td><td>Yes — a full audit trail (Certificate of Completion) and paid identity-check add-ons</td></tr>
-        <tr><td>Templates, bulk send, payments, API</td><td>No</td><td>Templates included from Personal; bulk send and payment collection from Business Pro; API plans sold separately</td></tr>
-      </table>
-      <p><strong>When Docusign is the right choice:</strong> you send documents to other people for signature every week, you need a full audit trail, or you're a team that needs templates, bulk sending and integrations. That's a real product and it costs real money — $120–$480 a year per user for the sending plans. When you just need <em>your</em> signature on <em>your</em> document, Document Signer does it with no account and no upload.</p>
-      <p class="fineprint">Docusign prices and envelope allowances were read from Docusign's own pricing pages (ecom.docusign.com) in December 2026, in US dollars; prices change, and some plans are billed annually. Complaint themes: Papersign E-Signature Complaints Index 2026 — Papersign is a competing e-signature provider; its index retained 191 Docusign complaints from Trustpilot, Reddit and Hacker News (collected 27 November 2026), a convenience sample of public complaints, not a representative survey. Docusign is a trademark of Docusign, Inc. This page is an independent open-source project and is not affiliated with or endorsed by Docusign, Inc.</p>
-
-      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.<br />Guides: <a href="sign-pdf/">Sign a PDF without uploading it</a> · <a href="merge-pdf/">Merge PDF</a> · <a href="split-pdf/">Split PDF</a> · <a href="compress-pdf/">Compress PDF</a> · <a href="mcp/">Document Signer for Claude</a></footer>
+      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.<br />Guides: <a href="sign-pdf/">Sign a PDF without uploading it</a> · <a href="merge-pdf/">Merge PDF</a> · <a href="split-pdf/">Split PDF</a> · <a href="compress-pdf/">Compress PDF</a> · <a href="mcp/">Document Signer for Claude</a> · <a href="compare/">Document Signer vs DocuSign</a><br /><a href="https://github.com/shanstud/document-signer/issues">Feedback — tell us what broke or what's missing</a></footer>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
