@@ -428,24 +428,24 @@
       <video class="demo-video" src="demo.mp4" poster="demo-poster.jpg" autoplay muted loop playsinline aria-label="Demo: signing a PDF with Document Signer"></video>
       <p class="video-cap">Watch it work: sign a PDF in 30 seconds — no upload, no account.</p>
 
-      <div class="sample-row">No document handy? <button type="button" id="sampleBtn">Open a sample agreement</button> to try it out.</div>
+      <div class="sample-row">No document handy? <button type="button" id="sampleBtn">Try it with a sample PDF</button> — our sample contract, loaded straight into the signer.</div>
 
       <div class="claude-box">
         <img src="icon-512.png" alt="Document Signer shield logo" />
         <h2 class="serif">Use Claude? Document Signer plugs straight in.</h2>
         <p>Just ask Claude to sign, merge, split or check a PDF. Free and open source. There are two ways to connect it — and they differ on privacy, so here it is in plain words:</p>
         <div class="row">
-          <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/download/v1.0.1/document-signer.mcpb">Download for Claude Desktop</a>
+          <a class="btn primary" href="https://github.com/shanstud/document-signer-mcp/releases/latest/download/document-signer.mcpb">Download for Claude Desktop</a>
           <a class="btn" href="https://github.com/shanstud/document-signer-mcp">See how it works on GitHub</a>
         </div>
         <div class="ways">
           <div class="way">
             <h3>Local — one-click Claude Desktop extension</h3>
-            <p>Installs on your own computer and runs there. 100% private: your files never leave your computer.</p>
+            <p>Installs on your own computer and runs there. 100% private: your files never leave your computer. The honest qualification: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
           </div>
           <div class="way">
-            <h3>Hosted connector — zero install</h3>
-            <p>Connects straight into Claude in the cloud, nothing to install. Files are processed on the server and auto-delete within an hour — convenient, but not the same never-leaves-your-device promise as the local version.</p>
+            <h3>Hosted connector — zero install (experimental)</h3>
+            <p>Connects straight into Claude in the cloud, nothing to install. Files are processed on the server and auto-delete within an hour — convenient, but not the same never-leaves-your-device promise as the local version. <strong>Experimental — a single-owner demo:</strong> the files and download links on it are for the owner's own testing, and its access key is private — it must not be shared.</p>
           </div>
         </div>
         <p class="fine">One-click .mcpb extension · also listed in the official MCP Registry as io.github.shanstud/document-signer · Windows, Mac &amp; Linux</p>
@@ -532,7 +532,7 @@
       <p><strong>When Docusign is the right choice:</strong> you send documents to other people for signature every week, you need a full audit trail, or you're a team that needs templates, bulk sending and integrations. That's a real product and it costs real money — $120–$480 a year per user for the sending plans. When you just need <em>your</em> signature on <em>your</em> document, Document Signer does it with no account and no upload.</p>
       <p class="fineprint">Docusign prices and envelope allowances were read from Docusign's own pricing pages (ecom.docusign.com) in December 2026, in US dollars; prices change, and some plans are billed annually. Complaint themes: Papersign E-Signature Complaints Index 2026 — Papersign is a competing e-signature provider; its index retained 191 Docusign complaints from Trustpilot, Reddit and Hacker News (collected 27 November 2026), a convenience sample of public complaints, not a representative survey. Docusign is a trademark of Docusign, Inc. This page is an independent open-source project and is not affiliated with or endorsed by Docusign, Inc.</p>
 
-      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.</footer>
+      <footer class="site-footer">Document Signer — free and open source (MIT). Built by <a href="https://github.com/shanstud">Zee Lalani</a>.<br />Guides: <a href="sign-pdf/">Sign a PDF without uploading it</a> · <a href="merge-pdf/">Merge PDF</a> · <a href="split-pdf/">Split PDF</a> · <a href="compress-pdf/">Compress PDF</a> · <a href="mcp/">Document Signer for Claude</a></footer>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
@@ -1985,6 +1985,13 @@
       });
       $("toolsBack").addEventListener("click", goHome);
 
+      /* Deep links from the guide pages: /?tool=merge (etc.) preselects a
+         tool; ?tool=sign (or anything unknown) leaves the signer in front. */
+      try {
+        var wantTool = new URLSearchParams(window.location.search).get("tool");
+        if (wantTool && TOOL_TITLES[wantTool]) openTool(wantTool);
+      } catch (e) {}
+
       /* ---------- 1. Merge PDF ---------- */
       var mergeFiles = [];
       function renderMergeList() {
@@ -2414,6 +2421,19 @@
 
       /* ---------------- Sample document ---------------- */
       $("sampleBtn").addEventListener("click", function () {
+        // Preferred: the real sample contract PDF that ships with the site,
+        // loaded straight into the signer.
+        fetch("sample-contract.pdf").then(function (r) {
+          if (!r.ok) throw new Error("sample fetch failed");
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          state.fileName = "sample-contract";
+          loadPdfBytes(new Uint8Array(buf), "sample-contract.pdf");
+        }).catch(function () { loadGeneratedSample(); });
+      });
+      // Fallback (e.g. the page was opened from a bare file with no sibling
+      // sample PDF): generate a simple agreement in the browser instead.
+      function loadGeneratedSample() {
         if (!window.PDFLib) { toast("Sample needs the PDF library — check your connection and try again."); return; }
         var PDFDocument = PDFLib.PDFDocument, StandardFonts = PDFLib.StandardFonts, rgb = PDFLib.rgb;
         PDFDocument.create().then(function (doc) {
@@ -2454,7 +2474,7 @@
           state.fileName = "sample-agreement";
           loadPdfBytes(bytes, "sample-agreement.pdf");
         }).catch(function () { toast("The sample could not be created."); });
-      });
+      }
     })();
     </script>
     <!-- Anonymous usage counting — visits/downloads only, never documents.
