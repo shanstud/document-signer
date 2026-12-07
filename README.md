@@ -2,7 +2,7 @@
 
 Sign PDFs and document photos right in your browser — and work on PDFs with six built-in tools. Free, open source, no account, no uploads.
 
-**Live app:** https://shanstud.github.io/document-signer/
+**Live app:** https://documentsigner.online
 
 Drop in a PDF or a photo of a document, place your signature on it, and download the signed PDF. Everything runs on your own device: your document is never uploaded to a server, because there is no server.
 
