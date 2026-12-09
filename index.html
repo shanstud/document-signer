@@ -632,7 +632,7 @@
       </div>
       <div class="privacy-block">
         <p>Your documents, signatures and entered names are never uploaded. When connected to the internet, document-free usage events are sent to a public counter.</p>
-        <p><strong>What we count:</strong> page visits and download clicks. Nothing else: no file contents, no file names, no signatures, no names. See the public counters: <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v2/visits" target="_blank" rel="noopener">Visits</a> · <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v2/downloads" target="_blank" rel="noopener">Downloads</a> · <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v2/signed-downloads" target="_blank" rel="noopener">Signed downloads</a></p>
+        <p><strong>What we count:</strong> page visits and download clicks. We also count which link brought the visitor here (for example a forum, a video or a search), so we can tell what is working. Nothing else: no file contents, no file names, no signatures, no names. See the public counters: <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v2/visits" target="_blank" rel="noopener">Visits</a> · <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v2/downloads" target="_blank" rel="noopener">Downloads</a> · <a href="https://abacus.jasoncameron.dev/get/document-signer-shanstud-v2/signed-downloads" target="_blank" rel="noopener">Signed downloads</a></p>
         <p><strong>Every change is public</strong> — every fix and change to this tool is recorded with its date. <a href="https://github.com/shanstud/document-signer/commits" target="_blank" rel="noopener">Change history</a> · <a href="https://github.com/shanstud/document-signer/issues" target="_blank" rel="noopener">Issue tracker</a></p>
         <p><strong>What it isn't:</strong> signatures here are drawn or typed images placed on the page, the way most everyday agreements are signed on paper. This tool does not create certificate-based digital signatures.</p>
       </div>
@@ -2960,7 +2960,12 @@
          document-signer-shanstud-v2); totals are NOT displayed on the page.
          Owner opt-out: opening the page once with #owner in the address
          stores a flag on that device that disables counting there, so the
-         owner's own testing never inflates the public counters. -->
+         owner's own testing never inflates the public counters.
+         Per-source counts: visits, real signings and sample signings are
+         also counted under ref-<source>-visits, ref-<source>-signed and
+         ref-<source>-sample, where <source> is the sanitized ?ref= tag on
+         the link that brought the visitor (or "direct"), remembered for
+         the session. Plain downloads get no per-source key. -->
     <script>
     (function () {
       var NS = "document-signer-shanstud-v2";
@@ -2971,17 +2976,38 @@
         if (frag.indexOf("owner") !== -1) window.localStorage.setItem("ds-owner", "1");
         ownerOff = window.localStorage.getItem("ds-owner") === "1";
       } catch (e) { /* storage unavailable: count as normal */ }
+      // Per-source attribution: the ?ref= tag on the link that brought the
+      // visitor. Sanitized: lowercased, only a-z, 0-9, dash and underscore,
+      // max 24 chars; a missing or invalid tag counts as "direct". A valid
+      // tag is remembered in sessionStorage, so later events in the same
+      // visit keep the source even if the address changes.
+      var SRC = "direct";
+      try {
+        var rawRef = new URLSearchParams(window.location.search).get("ref");
+        var cleanRef = rawRef ? rawRef.toLowerCase() : "";
+        if (cleanRef && /^[a-z0-9_-]+$/.test(cleanRef) && cleanRef.length <= 24) {
+          SRC = cleanRef;
+          window.sessionStorage.setItem("ds-ref", SRC);
+        } else {
+          var savedRef = window.sessionStorage.getItem("ds-ref");
+          if (savedRef) SRC = savedRef;
+        }
+      } catch (e) { /* storage/URL unavailable: count as direct */ }
       function hit(key) {
         if (ownerOff) return;
         try { fetch(BASE + "/hit/" + NS + "/" + key, { keepalive: true }).catch(function () {}); } catch (e) {}
       }
       hit("visits");
+      hit("ref-" + SRC + "-visits");
       document.addEventListener("click", function (ev) {
         var el = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #doneDownload, a[download], .result-link") : null;
         if (!el) return;
         if (el.hasAttribute && el.hasAttribute("data-zipdl")) return; // the ZIP anchor's own click already counted
         if (el.hasAttribute && el.hasAttribute("data-autodl")) return; // programmatic anchor fired by triggerDownload — the button click was already counted
-        if (el.id === "downloadBtn" || el.id === "doneDownload") hit(window.__dsSample ? "signed-sample" : "signed-downloads");
+        if (el.id === "downloadBtn" || el.id === "doneDownload") {
+          if (window.__dsSample) { hit("signed-sample"); hit("ref-" + SRC + "-sample"); }
+          else { hit("signed-downloads"); hit("ref-" + SRC + "-signed"); }
+        }
         hit("downloads");
       }, true);
     })();
