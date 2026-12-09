@@ -2993,12 +2993,36 @@
           if (savedRef) SRC = savedRef;
         }
       } catch (e) { /* storage/URL unavailable: count as direct */ }
+      // Automation exclusion: browsers driven by automation software
+      // (navigator.webdriver) never count, exactly like the owner opt-out.
+      var autoOff = false;
+      try { autoOff = !!navigator.webdriver; } catch (e) { /* unknown: count as normal */ }
       function hit(key) {
-        if (ownerOff) return;
+        if (ownerOff || autoOff) return;
         try { fetch(BASE + "/hit/" + NS + "/" + key, { keepalive: true }).catch(function () {}); } catch (e) {}
       }
-      hit("visits");
-      hit("ref-" + SRC + "-visits");
+      // Interaction-gated visits: the visits hit (and its per-source
+      // twin) fires once per session, at the first genuine interaction
+      // (pointer, key, touch or scroll). A page load that is never
+      // touched — a bot, a preview fetcher, a link scanner — is never
+      // counted as a visit.
+      var visitDone = false;
+      try { visitDone = window.sessionStorage.getItem("ds-visit") === "1"; } catch (e) { /* storage unavailable: gate per page only */ }
+      function fireVisit() {
+        if (visitDone) return;
+        visitDone = true;
+        try { window.sessionStorage.setItem("ds-visit", "1"); } catch (e) {}
+        ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (t) {
+          window.removeEventListener(t, fireVisit, true);
+        });
+        hit("visits");
+        hit("ref-" + SRC + "-visits");
+      }
+      if (!visitDone) {
+        ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (t) {
+          window.addEventListener(t, fireVisit, true);
+        });
+      }
       document.addEventListener("click", function (ev) {
         var el = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #doneDownload, a[download], .result-link") : null;
         if (!el) return;
