@@ -104,14 +104,14 @@
         <tr><td>How you connect</td><td>Get a free personal key from the <a href="https://mcp.documentsigner.online/get-key">key page</a> and add the connector to Claude — the page walks you through it, and it takes about a minute.</td><td>Download the one-click .mcpb extension and install it in Claude Desktop.</td></tr>
         <tr><td>Where files are processed</td><td>On the server hosting the connector</td><td>On your own computer</td></tr>
         <tr><td>Do files leave your device?</td><td>Yes — they are processed on that server</td><td><strong>No — 100% private</strong></td></tr>
-        <tr><td>File retention</td><td>Uploads and results auto-delete within 1 hour</td><td>Your files, your disk</td></tr>
+        <tr><td>File retention</td><td>Uploads and results auto-delete within 1 hour (signature requests: 72 hours)</td><td>Your files, your disk</td></tr>
       </table>
       <p>Pick the hosted connector if you want to be signing in a couple of minutes with nothing to install. Pick the local extension if the document should never leave your machine. Both are free, and both use the same signing tools.</p>
 
       <h2 class="serif">Signing, step by step</h2>
       <div class="steps">
         <div class="step"><div class="num">1</div><h3>Connect</h3><p>Get your free key and add the hosted connector, or install the local extension — once. After that, Document Signer is simply one of the tools Claude can use.</p></div>
-        <div class="step"><div class="num">2</div><h3>Give Claude the PDF</h3><p>On the hosted connector, upload the PDF through the connector’s file portal, signing in with your email and key. Locally, just name the file on your computer.</p></div>
+        <div class="step"><div class="num">2</div><h3>Give Claude the PDF</h3><p>On the hosted connector, just attach the PDF in the chat, or ask Claude to write the document for you — it brings the file in itself (the file portal is still there if you prefer it). Locally, just name the file on your computer.</p></div>
         <div class="step"><div class="num">3</div><h3>Ask, check, download</h3><p>Ask Claude to sign it where it says “Signature:”. The connector confirms the document, the signer and the placement with you first, signs a copy — the original is never overwritten — and returns a preview of the signed page plus the finished file.</p></div>
       </div>
 
@@ -125,11 +125,12 @@
         </div>
       </div>
       <p>Two details worth knowing. First, the connector can <strong>find the signature spots before signing</strong> — it reads the document, locates the “Signature:” label and reports where the signature belongs, so nothing is placed blind. Second, it never guesses: if the label appears twice, it asks which one you mean rather than picking one. The result comes back with a <strong>preview of the signed page</strong>, so you can check the placement before you rely on the file. The same connector also fills real form fields, merges and splits PDFs, and reports page counts and sizes — all by asking.</p>
+      <p>On the hosted connector, two more things make it effortless. <strong>Save your signature once</strong> (“save my signature as Alex Example”) and after that “sign this” is enough. And when someone else needs to sign, ask Claude to <strong>send it to them</strong>: they get a private link, see the document and sign in their browser with no account, and the signed copy comes back to you, with a signing-summary page recording who signed and when.</p>
 
       <h2 class="serif">The honest limits</h2>
       <div class="cards">
         <div class="card"><h3>A visual signature</h3><p>Document Signer places a visual signature, like signing a printed page. It is not a certified digital signature, and it provides no identity verification or audit trail. If your situation requires those, use a full e-signature service.</p></div>
-        <div class="card"><h3>Hosted files live for an hour</h3><p>On the hosted connector, your files are private to your key and processed on the server, and uploads and results are automatically deleted one hour after creation. Download what you need within the hour — deletion is the privacy feature, not a bug.</p></div>
+        <div class="card"><h3>Hosted files live for an hour</h3><p>On the hosted connector, your files are private to your key and processed on the server, and uploads and results are automatically deleted one hour after creation. Download what you need within the hour — deletion is the privacy feature, not a bug. The only exceptions are ones you ask for: a signature you save, and a document you send to someone to sign, which is kept for 72 hours so they have time to sign.</p></div>
         <div class="card"><h3>Download links are bearer links</h3><p>A finished hosted job comes back as a download link, and anyone who has that link can open it until it expires (one hour after creation). Share it the way you would share the file itself.</p></div>
       </div>
       <p>One honest qualification for the local version: PDF processing happens on your machine. What you type to your AI assistant is handled by your AI provider as usual.</p>
