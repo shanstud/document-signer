@@ -218,6 +218,8 @@
       .tool-btn svg { width: 17px; height: 17px; flex: none; }
       .zoom-label { min-width: 46px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
       .work-main { flex: 1; display: flex; min-height: 0; }
+      .export-guard { flex: none; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+      .export-guard strong { display: block; color: var(--danger); }
       .pages-scroll { flex: 1; overflow-y: auto; padding: 22px 14px 60px; scroll-behavior: smooth; }
       .page-wrap { position: relative; margin: 0 auto 26px; background: #fff; box-shadow: var(--shadow); border-radius: 3px; }
       .page-wrap canvas { display: block; width: 100%; height: auto; border-radius: 3px; }
@@ -705,6 +707,10 @@
       </div>
       <div class="toolbar-fade" id="toolbarFade" aria-hidden="true"><span>&rsaquo;</span></div>
 
+      <div class="export-guard" id="signedPdfGuard" role="alert" hidden tabindex="-1">
+        <strong>This PDF already has a digital signature.</strong>
+        Use the original signing service or a PDF tool that supports adding digital signatures. Saving here would invalidate the existing signature. No changes were saved.
+      </div>
       <div class="work-main">
         <div class="pages-scroll" id="pagesScroll"><div id="pagesHost"></div></div>
         <aside class="panel" id="sidePanel">
@@ -939,8 +945,8 @@
         </div>
         <p class="sub" style="margin-top:14px;">Did this work for you? <a href="https://github.com/shanstud/document-signer/issues" target="_blank" rel="noopener">Tell us what to add, or what broke</a>. Every issue is read, especially if a signature or layout looked off. Please do not include personal documents or signatures.</p>
         <p class="sub" id="doneStatus" hidden style="margin-top:14px; font-weight:700;"></p>
-        <p class="sub" id="doneIosHint" hidden style="margin-top:14px;">On iPhone or iPad, the surest way to keep your copy: tap <strong>Save to Files</strong> above, then choose <strong>Save to Files</strong> in the menu that opens.</p>
-        <p class="sub" style="margin-top:14px;">If Download seems to do nothing, you&rsquo;re probably viewing this inside an app that blocks file downloads. Use <strong>Share / Save to Files</strong> instead, or open this page in Chrome or Safari and download from there.</p>
+        <p class="sub" id="doneIosHint" hidden style="margin-top:14px;">Tap <strong>Save to Files</strong>, then choose <strong>Save to Files</strong> in the menu.</p>
+        <p class="sub" id="doneDesktopHint" style="margin-top:14px;">If Download seems to do nothing, you&rsquo;re probably viewing this inside an app that blocks file downloads. Use <strong>Share / Save to Files</strong> instead, or open this page in Chrome or Safari and download from there.</p>
       </div>
     </div>
 
@@ -1265,6 +1271,7 @@
       }
 
       function enterWorkspace(name, meta) {
+        $("signedPdfGuard").hidden = true;
         state.fields = []; state.selectedId = null; state.currentPage = 0; state.zoom = 1; state.dirty = false;
         $("zoomLabel").textContent = "100%";
         $("docName").textContent = name;
@@ -2024,6 +2031,7 @@
         $("doneShare").textContent = preferShare ? "Save to Files" : "Share / Save to Files";
         $("doneOpen").hidden = appleMobile;
         $("doneIosHint").hidden = !preferShare;
+        $("doneDesktopHint").hidden = appleMobile;
         $("doneShare").classList.toggle("primary", preferShare);
         $("doneDownload").classList.toggle("primary", !preferShare);
         $("doneShare").parentNode.insertBefore(
@@ -2135,6 +2143,12 @@
         buildSignedPdf().then(function (bytes) {
           showReadySheet(bytes);
         }).catch(function (err) {
+          if (err && err.code === "EXISTING_DIGITAL_SIGNATURE") {
+            var guard = $("signedPdfGuard");
+            guard.hidden = false;
+            guard.focus();
+            return;
+          }
           toast("Sorry — the PDF could not be built. " + (err && err.message ? err.message : ""));
         }).then(function () { btn.disabled = false; btn.textContent = old; });
       });
@@ -2255,7 +2269,9 @@
         }
         return work.then(function (doc) {
           if (state.kind === "pdf" && hasExistingDigitalSignature(doc)) {
-            throw new Error("This PDF already has a digital signature. Exporting here would invalidate it. Nothing was saved. Use the original signing service or a PDF tool that supports additional digital signatures.");
+            var signedError = new Error("This PDF already has a digital signature.");
+            signedError.code = "EXISTING_DIGITAL_SIGNATURE";
+            throw signedError;
           }
           var pages = doc.getPages();
           var jobs = state.fields.map(function (f) {
