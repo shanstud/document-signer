@@ -2195,6 +2195,21 @@
         };
       }
 
+      /* Files edited and re-saved by Word, Acrobat and similar tools can carry
+         an old copy of a reused object number next to the live one (a higher
+         generation). pdf-lib keeps both and then writes a shifted index, which
+         Apple's viewer (iPhone Files, WhatsApp) shows as a blank PDF. Keep only
+         the live copy of each object number before saving. */
+      function dropStaleGenerations(doc) {
+        var best = new Map(), refs = doc.context.enumerateIndirectObjects().map(function (e) { return e[0]; });
+        refs.forEach(function (r) {
+          var b = best.get(r.objectNumber);
+          if (!b || r.generationNumber > b.generationNumber) best.set(r.objectNumber, r);
+        });
+        refs.forEach(function (r) { if (best.get(r.objectNumber) !== r) doc.context.delete(r); });
+      }
+      function savePdf(doc) { dropStaleGenerations(doc); return doc.save(); }
+
       // This exporter rewrites PDF bytes. A signed byte range cannot survive it.
       // Check actual signature dictionaries, not empty /FT /Sig fields or artwork.
       function hasExistingDigitalSignature(doc) {
@@ -2256,7 +2271,7 @@
               });
             });
           });
-          return Promise.all(jobs).then(function () { return doc.save(); });
+          return Promise.all(jobs).then(function () { return savePdf(doc); });
         });
       }
 
@@ -2519,7 +2534,7 @@
             });
           });
         });
-        chain.then(function () { return out.save(); }).then(function (bytes) {
+        chain.then(function () { return savePdf(out); }).then(function (bytes) {
           renderResults($("mergeResult"), [{ blob: pdfBlob(bytes), name: "merged.pdf", label: "merged.pdf" }]);
           $("mergeStatus").textContent = "Done — your merged PDF is ready below.";
         }).catch(function () {
@@ -2580,7 +2595,7 @@
                 return PDFLib.PDFDocument.create().then(function (one) {
                   return one.copyPages(src, [idx]).then(function (pages) {
                     one.addPage(pages[0]);
-                    return one.save();
+                    return savePdf(one);
                   });
                 }).then(function (bytes) {
                   var nm = base + "-page-" + (idx + 1) + ".pdf";
@@ -2602,7 +2617,7 @@
             return PDFLib.PDFDocument.create().then(function (out) {
               return out.copyPages(src, indices).then(function (pages) {
                 pages.forEach(function (p) { out.addPage(p); });
-                return out.save();
+                return savePdf(out);
               });
             });
           }).then(function (bytes) {
@@ -2715,7 +2730,7 @@
               });
             });
           });
-          return chain.then(function () { return out.save(); });
+          return chain.then(function () { return savePdf(out); });
         }).then(function (bytes) {
           var nm = org.name + "-organized.pdf";
           renderResults($("orgResult"), [{ blob: pdfBlob(bytes), name: nm, label: nm }]);
@@ -2779,7 +2794,7 @@
             });
           });
         });
-        chain.then(function () { return doc.save(); }).then(function (bytes) {
+        chain.then(function () { return savePdf(doc); }).then(function (bytes) {
           renderResults($("i2pResult"), [{ blob: pdfBlob(bytes), name: "images.pdf", label: "images.pdf" }]);
           $("i2pStatus").textContent = "Done — your PDF is ready below.";
         }).catch(function () { toast("Those images could not be made into a PDF."); })
@@ -2896,7 +2911,7 @@
               });
             })(n);
           }
-          return chain.then(function () { return out.save(); });
+          return chain.then(function () { return savePdf(out); });
         }).then(function (bytes) {
           var nm = base + "-compressed.pdf";
           renderResults($("cmpResult"), [{ blob: pdfBlob(bytes), name: nm, label: nm }]);
@@ -2959,7 +2974,7 @@
                 page.drawText(pair[1], { x: 340, y: y - 16, size: 10, font: font, color: rgb(0.35, 0.39, 0.47) });
                 y -= 96;
               });
-              return doc.save();
+              return savePdf(doc);
             });
           });
         }).then(function (bytes) {
