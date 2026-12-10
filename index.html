@@ -324,7 +324,7 @@
       .check-row input { width: 20px; height: 20px; accent-color: var(--pen); }
       .sheet-foot { display: flex; gap: 10px; margin-top: 20px; }
       .sheet-foot .btn { flex: 1; }
-      #sigUseAll[hidden], #doneOpen[hidden], #doneShare[hidden] { display: none; }
+      #sigUseAll[hidden], #doneOpen[hidden], #doneShare[hidden], #doneDownload[hidden] { display: none; }
       .err { color: var(--danger); font-size: 14px; min-height: 20px; margin-top: 8px; }
       .init-preview { font-size: 56px; line-height: 1.2; color: #14213d; min-height: 76px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); border-radius: 12px; margin-top: 12px; padding: 6px 10px; overflow: hidden; white-space: nowrap; }
 
@@ -940,7 +940,7 @@
         </div>
         <p class="sub" style="margin-top:14px;">Did this work for you? <a href="https://github.com/shanstud/document-signer/issues" target="_blank" rel="noopener">Tell us what to add, or what broke</a>. Every issue is read, especially if a signature or layout looked off. Please do not include personal documents or signatures.</p>
         <p class="sub" id="doneStatus" hidden style="margin-top:14px; font-weight:700;"></p>
-        <p class="sub" id="doneIosHint" hidden style="margin-top:14px;">On iPhone or iPad, the surest way to keep your copy: tap <strong>Share / Save to Files</strong> above, then <strong>Save to Files</strong>.</p>
+        <p class="sub" id="doneIosHint" hidden style="margin-top:14px;">On iPhone or iPad, the surest way to keep your copy: tap <strong>Save to Files</strong> above, then choose <strong>Save to Files</strong> in the menu that opens.</p>
         <p class="sub" style="margin-top:14px;">If Download seems to do nothing, you&rsquo;re probably viewing this inside an app that blocks file downloads. Use <strong>Share / Save to Files</strong> instead, or open this page in Chrome or Safari and download from there.</p>
       </div>
     </div>
@@ -2007,7 +2007,11 @@
         try { readyFile = new File([bytes], readyName, { type: "application/pdf" }); }
         catch (e) { readyFile = null; }
         if (readyUrl) URL.revokeObjectURL(readyUrl);
-        readyUrl = URL.createObjectURL(readyBlob);
+        var appleMobile = isAppleMobile();
+        // iPhone/iPad Safari opens a PDF link as a page (blank) instead of
+        // downloading it; a generic file type makes it offer a download.
+        readyUrl = URL.createObjectURL(appleMobile
+          ? new Blob([bytes], { type: "application/octet-stream" }) : readyBlob);
         $("doneDownload").href = readyUrl;
         $("doneDownload").download = readyName;
         $("doneMeta").textContent = readyName + " · " + Math.max(1, Math.round(bytes.length / 1024)) + " KB — it isn't saved anywhere yet, so pick how you'd like to keep it:";
@@ -2015,8 +2019,10 @@
         try { canShareFiles = !!(readyFile && navigator.canShare && navigator.share && navigator.canShare({ files: [readyFile] })); }
         catch (e) { canShareFiles = false; }
         $("doneShare").hidden = !canShareFiles;
-        var appleMobile = isAppleMobile();
         var preferShare = appleMobile && canShareFiles;
+        // On iPhone/iPad with file sharing, one clear action: Save to Files.
+        $("doneDownload").hidden = preferShare;
+        $("doneShare").textContent = preferShare ? "Save to Files" : "Share / Save to Files";
         $("doneOpen").hidden = appleMobile;
         $("doneIosHint").hidden = !preferShare;
         $("doneShare").classList.toggle("primary", preferShare);
