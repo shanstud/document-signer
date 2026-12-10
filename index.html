@@ -2034,6 +2034,10 @@
          webviews, so the ready sheet below offers Download, Share/Save
          (Web Share API — the route that works on phones) and Open/Preview. */
       var readyFile = null, readyBlob = null, readyUrl = null, readyName = "";
+      function isAppleMobile() {
+        return /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      }
       function triggerDownload() {
         if (!readyUrl) return;
         var a = document.createElement("a");
@@ -2047,7 +2051,7 @@
         toast("Download requested — if no file appears, use Share / Save to Files or Open PDF below.");
         if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
           var st = $("doneStatus");
-          st.textContent = "✓ Download started — look for " + readyName + " in your downloads, or tap Share / Save to Files above to keep it in Files.";
+          st.textContent = "Download requested. Check Files for " + readyName + " before closing this page.";
           st.hidden = false;
         }
       }
@@ -2055,7 +2059,7 @@
         state.dirty = false; // the current work is captured in this PDF
         readyName = state.fileName + "-signed.pdf";
         readyBlob = new Blob([bytes], { type: "application/pdf" });
-        try { readyFile = new File([readyBlob], readyName, { type: "application/pdf" }); }
+        try { readyFile = new File([bytes], readyName, { type: "application/pdf" }); }
         catch (e) { readyFile = null; }
         if (readyUrl) URL.revokeObjectURL(readyUrl);
         readyUrl = URL.createObjectURL(readyBlob);
@@ -2064,14 +2068,21 @@
         try { canShareFiles = !!(readyFile && navigator.canShare && navigator.share && navigator.canShare({ files: [readyFile] })); }
         catch (e) { canShareFiles = false; }
         $("doneShare").hidden = !canShareFiles;
-        $("doneIosHint").hidden = !(/iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+        var appleMobile = isAppleMobile();
+        var preferShare = appleMobile && canShareFiles;
+        $("doneIosHint").hidden = !preferShare;
+        $("doneShare").classList.toggle("primary", preferShare);
+        $("doneDownload").classList.toggle("primary", !preferShare);
+        $("doneShare").parentNode.insertBefore(
+          preferShare ? $("doneShare") : $("doneDownload"),
+          preferShare ? $("doneDownload") : $("doneShare")
+        );
         $("donePreviewWrap").hidden = true;
         $("doneStatus").hidden = true;
         $("donePreview").removeAttribute("src");
         $("doneOverlay").classList.add("on");
-        // In a full browser tab this is all that's needed; where it is
-        // blocked, the sheet stays open with the other routes.
-        triggerDownload();
+        // Keep Safari on the result sheet until the user picks a save action.
+        if (!appleMobile) triggerDownload();
       }
       $("doneDownload").addEventListener("click", triggerDownload);
       $("doneShare").addEventListener("click", function () {
@@ -2079,15 +2090,17 @@
           toast("Sharing isn't available here — try Download PDF or Open PDF instead.");
           return;
         }
-        navigator.share({ files: [readyFile], title: readyName }).then(function () {
+        navigator.share({ files: [readyFile] }).then(function () {
           if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
             var st = $("doneStatus");
-            st.textContent = "✓ Shared — if you chose Save to Files, your signed PDF is kept there.";
+            st.textContent = "To verify it saved, open the signed PDF in the Files app.";
             st.hidden = false;
           }
         }, function (err) {
           if (err && err.name === "AbortError") return; // the user closed the share sheet themselves
-          toast("Sharing didn't work — try Download PDF or Open PDF instead.");
+          var st = $("doneStatus");
+          st.textContent = "Couldn't open the share sheet" + (err && err.name ? " (" + err.name + ")" : "") + ". Your signed PDF is still here.";
+          st.hidden = false;
         });
       });
       function showInlinePreview() {
@@ -2195,6 +2208,33 @@
         };
       }
 
+      // This exporter rewrites PDF bytes. A signed byte range cannot survive it.
+      // Check actual signature dictionaries, not empty /FT /Sig fields or artwork.
+      function hasExistingDigitalSignature(doc) {
+        var seen = new Set();
+        var todo = doc.context.enumerateIndirectObjects().map(function (entry) { return entry[1]; });
+        var rangeKey = PDFLib.PDFName.of("ByteRange");
+        var contentsKey = PDFLib.PDFName.of("Contents");
+        while (todo.length) {
+          var obj = todo.pop();
+          if (seen.has(obj)) continue;
+          if (obj instanceof PDFLib.PDFDict) {
+            seen.add(obj);
+            if (obj.has(rangeKey) && obj.has(contentsKey)) {
+              var range = obj.lookup(rangeKey);
+              var content = obj.lookup(contentsKey);
+              if (range instanceof PDFLib.PDFArray && range.size() >= 4 &&
+                  (content instanceof PDFLib.PDFHexString || content instanceof PDFLib.PDFString)) return true;
+            }
+            obj.values().forEach(function (value) { todo.push(value); });
+          } else if (obj instanceof PDFLib.PDFArray) {
+            seen.add(obj);
+            for (var i = 0; i < obj.size(); i++) todo.push(obj.get(i));
+          }
+        }
+        return false;
+      }
+
       function buildSignedPdf() {
         var PDFDocument = PDFLib.PDFDocument;
         var work;
@@ -2213,6 +2253,9 @@
           });
         }
         return work.then(function (doc) {
+          if (state.kind === "pdf" && hasExistingDigitalSignature(doc)) {
+            throw new Error("This PDF already has a digital signature. Exporting here would invalidate it. Nothing was saved. Use the original signing service or a PDF tool that supports additional digital signatures.");
+          }
           var pages = doc.getPages();
           var jobs = state.fields.map(function (f) {
             var page = pages[f.page]; if (!page) return Promise.resolve();
