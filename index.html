@@ -324,6 +324,7 @@
       .check-row input { width: 20px; height: 20px; accent-color: var(--pen); }
       .sheet-foot { display: flex; gap: 10px; margin-top: 20px; }
       .sheet-foot .btn { flex: 1; }
+      #sigUseAll[hidden], #doneOpen[hidden], #doneShare[hidden] { display: none; }
       .err { color: var(--danger); font-size: 14px; min-height: 20px; margin-top: 8px; }
       .init-preview { font-size: 56px; line-height: 1.2; color: #14213d; min-height: 76px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); border-radius: 12px; margin-top: 12px; padding: 6px 10px; overflow: hidden; white-space: nowrap; }
 
@@ -700,7 +701,7 @@
             Signatures
           </button>
           <button class="btn small ghost" id="replaceBtn" type="button">Replace file</button>
-          <button class="btn primary" id="downloadBtn" type="button">Download signed PDF</button>
+          <button class="btn primary" id="downloadBtn" type="button">Save signed PDF</button>
         </div>
       </div>
       <div class="toolbar-fade" id="toolbarFade" aria-hidden="true"><span>&rsaquo;</span></div>
@@ -720,7 +721,7 @@
         </aside>
       </div>
       <div class="mobile-download-bar" id="mobileDownloadBar">
-        <button class="btn primary" id="mobileDownloadBtn" type="button">Download signed PDF</button>
+        <button class="btn primary" id="mobileDownloadBtn" type="button">Save signed PDF</button>
       </div>
     </div>
 
@@ -871,8 +872,8 @@
     <div class="overlay" id="sigOverlay" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
       <div class="sheet">
         <h2 id="sigTitle">Create a signature</h2>
-        <p class="sub">Draw it with your finger or mouse, type it in a handwriting style, or upload a photo of your signature on paper.</p>
-        <label class="lbl" for="signerName">Your name</label>
+        <p class="sub" id="sigIntro">Draw it with your finger or mouse, type it in a handwriting style, or upload a photo of your signature on paper.</p>
+        <label class="lbl" id="sigNameLabel" for="signerName">Your name</label>
         <input type="text" id="signerName" placeholder="e.g. Alex Example" autocomplete="name" />
         <div class="tabs" role="tablist">
           <button type="button" class="on" data-tab="draw">Draw</button>
@@ -896,7 +897,7 @@
         </div>
 
         <div id="tabType" hidden>
-          <p class="sub">The name in the field above, written for you in the style you pick. To change the name, edit the field above.</p>
+          <p class="sub" id="sigTypeHint">The name in the field above, written for you in the style you pick.</p>
           <label class="lbl">Pick a style</label>
           <div class="font-choices" id="fontChoices"></div>
         </div>
@@ -914,6 +915,7 @@
         <div class="err" id="sigErr"></div>
         <div class="sheet-foot">
           <button class="btn" id="sigCancel" type="button">Cancel</button>
+          <button class="btn" id="sigUseAll" type="button" hidden>Place on every page</button>
           <button class="btn primary" id="sigUse" type="button">Use this signature</button>
         </div>
       </div>
@@ -925,14 +927,15 @@
         <h2 id="doneTitle">Your signed PDF is ready</h2>
         <p class="sub" id="doneMeta"></p>
         <div id="donePreviewWrap" hidden>
-          <iframe id="donePreview" title="Signed PDF preview" style="width:100%; height:340px; border:1px solid var(--line); border-radius:12px; background:#fff;"></iframe>
-          <p class="sub" style="margin-top:8px;">That&rsquo;s your finished PDF above — use your browser&rsquo;s own save/download button while viewing it, or one of the options below.</p>
+          <p class="sub" id="donePreviewStatus" role="status"></p>
+          <canvas id="donePreview" aria-label="Preview of the first signed page" style="display:block;max-width:100%;height:auto;margin:auto;background:#fff;"></canvas>
+          <p class="sub" style="margin-top:8px;">This preview shows one page. The saved PDF contains all pages.</p>
         </div>
         <div class="sheet-foot" style="flex-wrap:wrap;">
-          <button class="btn primary" id="doneDownload" type="button">Download PDF</button>
+          <a class="btn primary" id="doneDownload" rel="noopener" download>Download PDF</a>
           <button class="btn" id="doneShare" type="button" hidden>Share / Save to Files</button>
           <button class="btn" id="doneOpen" type="button">Open PDF</button>
-          <button class="btn" id="donePreviewBtn" type="button">Preview here</button>
+          <button class="btn" id="donePreviewBtn" type="button">Preview signed page</button>
           <button class="btn ghost" id="doneClose" type="button">Keep editing</button>
         </div>
         <p class="sub" style="margin-top:14px;">Did this work for you? <a href="https://github.com/shanstud/document-signer/issues" target="_blank" rel="noopener">Tell us what to add, or what broke</a>. Every issue is read, especially if a signature or layout looked off. Please do not include personal documents or signatures.</p>
@@ -950,23 +953,6 @@
         <div class="sheet-foot">
           <button class="btn" id="confirmCancel" type="button">Keep my work</button>
           <button class="btn primary" id="confirmYes" type="button" style="background:var(--danger); border-color:var(--danger); color:#fff;">Yes, continue</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= INITIALS SHEET ================= -->
-    <div class="overlay" id="initOverlay" role="dialog" aria-modal="true" aria-labelledby="initTitle">
-      <div class="sheet">
-        <h2 id="initTitle">Your initials</h2>
-        <p class="sub">Type two to four characters and they become a stamp in the same handwriting style as a typed signature. Place it on this page, or on every page at once &mdash; then drag it to the exact spot.</p>
-        <label class="lbl" for="initInput">Initials</label>
-        <input type="text" id="initInput" placeholder="e.g. A.B." autocomplete="off" maxlength="6" />
-        <div class="init-preview" id="initPreview" aria-hidden="true">Your initials</div>
-        <div class="err" id="initErr"></div>
-        <div class="sheet-foot" style="flex-wrap:wrap;">
-          <button class="btn" id="initCancel" type="button">Cancel</button>
-          <button class="btn" id="initAllBtn" type="button">Place on every page</button>
-          <button class="btn primary" id="initUseBtn" type="button">Place on this page</button>
         </div>
       </div>
     </div>
@@ -1511,35 +1497,7 @@
       $("addCheckBtn").addEventListener("click", function () {
         addField({ type: "check", x: 0.12, y: 0.58, w: 0.05, h: 0.05, text: "✓" });
       });
-      /* ---------------- Initials stamp ----------------
-         Initials are captured exactly like a typed signature — the same
-         handwriting style, trimmed to a transparent PNG — then placed as
-         an image field, so they drag, resize and export through the same
-         machinery. "Every page" stamps the same image at the same spot on
-         every page in one go. */
-      function captureInitials(text) {
-        var draw = function () {
-          var c = document.createElement("canvas");
-          var ctx = c.getContext("2d");
-          var size = 110;
-          ctx.font = size + "px " + typeFont;
-          var tw = ctx.measureText(text).width;
-          c.width = Math.ceil(tw) + 48; c.height = Math.round(size * 1.7);
-          ctx = c.getContext("2d");
-          ctx.font = size + "px " + typeFont;
-          ctx.fillStyle = "#14213d"; ctx.textBaseline = "middle";
-          ctx.fillText(text, 24, c.height / 2 + 6);
-          var trimmed = trimCanvas(c);
-          return trimmed ? trimmed.toDataURL("image/png") : null;
-        };
-        if (document.fonts && document.fonts.load) {
-          var family = typeFont.split(",")[0].trim();
-          return document.fonts.load("110px " + family, text)
-            .then(function () { return document.fonts.ready; })
-            .then(draw, draw);
-        }
-        return Promise.resolve(draw());
-      }
+      /* ---------------- Initials placement ---------------- */
       function placeInitials(imgUrl, text, everyPage) {
         var probe = new Image();
         probe.onload = function () {
@@ -1565,42 +1523,7 @@
         };
         probe.src = imgUrl;
       }
-      function updateInitPreview() {
-        var prev = $("initPreview");
-        prev.style.fontFamily = typeFont;
-        prev.textContent = $("initInput").value.trim() || "Your initials";
-      }
-      function openInitSheet() {
-        $("initInput").value = "";
-        $("initErr").textContent = "";
-        updateInitPreview();
-        $("initOverlay").classList.add("on");
-        if (document.fonts && document.fonts.load) {
-          try { document.fonts.load("56px " + typeFont.split(",")[0].trim()); } catch (e) { /* preview falls back gracefully */ }
-        }
-        setTimeout(function () { $("initInput").focus(); }, 60);
-      }
-      function closeInitSheet() { $("initOverlay").classList.remove("on"); }
-      function submitInitials(everyPage) {
-        var text = $("initInput").value.trim().replace(/\s+/g, "");
-        if (!/^[A-Za-z][A-Za-z.]{1,3}$/.test(text)) {
-          $("initErr").textContent = "Please type 2 to 4 characters — letters and full stops only, like A.B.";
-          return;
-        }
-        $("initErr").textContent = "";
-        captureInitials(text).then(function (imgUrl) {
-          if (!imgUrl) { $("initErr").textContent = "Those initials could not be drawn — please try again."; return; }
-          closeInitSheet();
-          placeInitials(imgUrl, text, everyPage);
-        });
-      }
-      $("addInitBtn").addEventListener("click", openInitSheet);
-      $("initCancel").addEventListener("click", closeInitSheet);
-      $("initOverlay").addEventListener("click", function (e) { if (e.target === $("initOverlay")) closeInitSheet(); });
-      $("initInput").addEventListener("input", updateInitPreview);
-      $("initInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitInitials(false); } });
-      $("initUseBtn").addEventListener("click", function () { submitInitials(false); });
-      $("initAllBtn").addEventListener("click", function () { submitInitials(true); });
+      $("addInitBtn").addEventListener("click", function () { openSigSheet("initials"); });
 
       $("zoomIn").addEventListener("click", function () { setZoom(state.zoom + 0.15); });
       $("zoomOut").addEventListener("click", function () { setZoom(state.zoom - 0.15); });
@@ -1759,6 +1682,7 @@
 
       /* ---------------- Signature sheet ---------------- */
       var activeTab = "draw";
+      var markMode = "signature", markSession = 0;
       var penColor = "#14213d";
       var strokes = [], curStroke = null;
       var uploadedData = null;   // raw uploaded signature image (HTMLImageElement)
@@ -1787,7 +1711,22 @@
         $("sigErr").textContent = "";
         redrawDrawCanvas();
       }
-      function openSigSheet() {
+      function openSigSheet(mode) {
+        markMode = mode === "initials" ? "initials" : "signature";
+        markSession++;
+        var isInitials = markMode === "initials";
+        $("sigTitle").textContent = isInitials ? "Create initials" : "Create a signature";
+        $("sigIntro").textContent = isInitials
+          ? "Draw, type or use a photo of your initials, then place them on this page or every page."
+          : "Draw it with your finger or mouse, type it in a handwriting style, or upload a photo of your signature on paper.";
+        $("sigNameLabel").textContent = isInitials ? "Your initials" : "Your name";
+        $("signerName").placeholder = isInitials ? "e.g. A.B." : "e.g. Alex Example";
+        $("signerName").autocomplete = isInitials ? "off" : "name";
+        $("sigTypeHint").textContent = isInitials ? "Type your initials above, then pick a handwriting style." : "The name in the field above, written for you in the style you pick.";
+        $("sigUse").textContent = isInitials ? "Place on this page" : "Use this signature";
+        $("sigUseAll").hidden = !isInitials;
+        $("sigUse").disabled = false;
+        $("sigUseAll").disabled = false;
         resetSigCreation();
         $("sigOverlay").classList.add("on");
         // Start loading the handwriting fonts now, so a typed signature is
@@ -1799,8 +1738,9 @@
         }
         buildFontChoices();
         redrawDrawCanvas();
+        if (isInitials) $("sigOverlay").querySelector('[data-tab="type"]').click();
       }
-      function closeSigSheet() { $("sigOverlay").classList.remove("on"); }
+      function closeSigSheet() { markSession++; $("sigOverlay").classList.remove("on"); }
       $("sigCancel").addEventListener("click", closeSigSheet);
       $("sigOverlay").addEventListener("click", function (e) { if (e.target === $("sigOverlay")) closeSigSheet(); });
 
@@ -1852,7 +1792,7 @@
       /* Type pad */
       function buildFontChoices() {
         var host = $("fontChoices"); host.innerHTML = "";
-        var name = $("signerName").value.trim() || "Your Name";
+        var name = $("signerName").value.trim() || (markMode === "initials" ? "A.B." : "Your Name");
         TYPE_FONTS.forEach(function (f) {
           var b = document.createElement("button"); b.type = "button";
           b.className = "font-choice" + (f === typeFont ? " on" : "");
@@ -1992,23 +1932,41 @@
         return trimmed ? trimmed.toDataURL("image/png") : null;
       }
 
-      $("sigUse").addEventListener("click", function () {
+      function useMark(everyPage) {
+        var isInitials = markMode === "initials";
+        var session = markSession;
+        var method = activeTab;
+        $("sigUse").disabled = true;
+        $("sigUseAll").disabled = true;
+        var fieldText = $("signerName").value.trim();
         var finish = function (dataUrl) {
+          if (session !== markSession) return;
+          $("sigUse").disabled = false;
+          $("sigUseAll").disabled = false;
           if (!dataUrl) {
-            $("sigErr").textContent = activeTab === "draw" ? "Draw your signature in the box first."
-              : activeTab === "type" ? "Add your name in the field at the top of this sheet first." : "Choose a signature image first.";
+            $("sigErr").textContent = method === "draw" ? (isInitials ? "Draw your initials first." : "Draw your signature in the box first.")
+              : method === "type" ? (isInitials ? "Type your initials first." : "Add your name in the field at the top of this sheet first.")
+              : (isInitials ? "Choose an image of your initials first." : "Choose a signature image first.");
             return;
           }
-          var sig = { id: uid(), name: $("signerName").value.trim(), img: dataUrl };
-          state.signatures.push(sig);
-          renderLibrary(); closeSigSheet();
-          placeSignature(sig);
+          closeSigSheet();
+          if (isInitials) {
+            placeInitials(dataUrl, fieldText, everyPage);
+          } else {
+            var sig = { id: uid(), name: fieldText, img: dataUrl };
+            state.signatures.push(sig);
+            renderLibrary(); placeSignature(sig);
+          }
           resetSigCreation();
         };
-        if (activeTab === "draw") finish(captureDrawn());
-        else if (activeTab === "upload") finish(captureUploaded());
-        else captureTyped().then(finish, function () { finish(null); });
-      });
+        try {
+          if (method === "draw") finish(captureDrawn());
+          else if (method === "upload") finish(captureUploaded());
+          else captureTyped().then(finish, function () { finish(null); });
+        } catch (err) { finish(null); }
+      }
+      $("sigUse").addEventListener("click", function () { useMark(false); });
+      $("sigUseAll").addEventListener("click", function () { if (markMode === "initials") useMark(true); });
 
       /* ---------------- Export signed PDF ---------------- */
       function dataUrlBytes(u) {
@@ -2034,35 +1992,24 @@
          webviews, so the ready sheet below offers Download, Share/Save
          (Web Share API — the route that works on phones) and Open/Preview. */
       var readyFile = null, readyBlob = null, readyUrl = null, readyName = "";
+      var readyBytes = null, readyPreviewPage = 1, readyPreviewToken = 0;
       function isAppleMobile() {
         return /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       }
-      function triggerDownload() {
-        if (!readyUrl) return;
-        var a = document.createElement("a");
-        a.href = readyUrl;
-        a.download = readyName;
-        a.rel = "noopener";
-        a.setAttribute("data-autodl", "1"); // programmatic click — the usage counter must not count it as a second download
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () { a.remove(); }, 600);
-        toast("Download requested — if no file appears, use Share / Save to Files or Open PDF below.");
-        if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
-          var st = $("doneStatus");
-          st.textContent = "Download requested. Check Files for " + readyName + " before closing this page.";
-          st.hidden = false;
-        }
-      }
       function showReadySheet(bytes) {
         state.dirty = false; // the current work is captured in this PDF
         readyName = state.fileName + "-signed.pdf";
+        readyBytes = bytes;
+        readyPreviewPage = state.fields.length ? state.fields[0].page + 1 : 1;
+        readyPreviewToken++;
         readyBlob = new Blob([bytes], { type: "application/pdf" });
         try { readyFile = new File([bytes], readyName, { type: "application/pdf" }); }
         catch (e) { readyFile = null; }
         if (readyUrl) URL.revokeObjectURL(readyUrl);
         readyUrl = URL.createObjectURL(readyBlob);
+        $("doneDownload").href = readyUrl;
+        $("doneDownload").download = readyName;
         $("doneMeta").textContent = readyName + " · " + Math.max(1, Math.round(bytes.length / 1024)) + " KB — it isn't saved anywhere yet, so pick how you'd like to keep it:";
         var canShareFiles = false;
         try { canShareFiles = !!(readyFile && navigator.canShare && navigator.share && navigator.canShare({ files: [readyFile] })); }
@@ -2070,6 +2017,7 @@
         $("doneShare").hidden = !canShareFiles;
         var appleMobile = isAppleMobile();
         var preferShare = appleMobile && canShareFiles;
+        $("doneOpen").hidden = appleMobile;
         $("doneIosHint").hidden = !preferShare;
         $("doneShare").classList.toggle("primary", preferShare);
         $("doneDownload").classList.toggle("primary", !preferShare);
@@ -2079,12 +2027,17 @@
         );
         $("donePreviewWrap").hidden = true;
         $("doneStatus").hidden = true;
-        $("donePreview").removeAttribute("src");
+        $("donePreview").width = 0;
+        $("donePreviewStatus").textContent = "";
         $("doneOverlay").classList.add("on");
-        // Keep Safari on the result sheet until the user picks a save action.
-        if (!appleMobile) triggerDownload();
+        // Leave the editor in place; the browser handles the user-clicked link.
       }
-      $("doneDownload").addEventListener("click", triggerDownload);
+      $("doneDownload").addEventListener("click", function (ev) {
+        if (!readyUrl) { ev.preventDefault(); return; }
+        var status = $("doneStatus");
+        status.textContent = "Download requested. If the PDF doesn't appear in Downloads, try Share / Save to Files when available, or check whether your browser blocked the download.";
+        status.hidden = false;
+      });
       $("doneShare").addEventListener("click", function () {
         if (!readyFile || !navigator.share) {
           toast("Sharing isn't available here — try Download PDF or Open PDF instead.");
@@ -2104,10 +2057,38 @@
         });
       });
       function showInlinePreview() {
-        if (!readyUrl) return;
-        $("donePreview").src = readyUrl;
+        if (!readyBytes || !window.pdfjsLib) return;
+        var token = ++readyPreviewToken;
+        var status = $("donePreviewStatus");
+        var preview = $("donePreview");
+        var wanted = readyPreviewPage, bytes = readyBytes;
+        var task;
+        preview.width = 0;
         $("donePreviewWrap").hidden = false;
+        status.textContent = "Opening the signed PDF preview…";
         $("donePreviewWrap").scrollIntoView({ block: "nearest", behavior: "smooth" });
+        Promise.resolve().then(function () {
+          task = pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false });
+          return task.promise;
+        }).then(function (doc) {
+          return doc.getPage(Math.min(wanted, doc.numPages)).then(function (page) {
+            if (token !== readyPreviewToken) return;
+            var base = page.getViewport({ scale: 1 });
+            var vp = page.getViewport({ scale: Math.min(1.4, 1000 / Math.max(base.width, base.height)) });
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+            return page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise.then(function () {
+              if (token !== readyPreviewToken) return;
+              preview.width = canvas.width; preview.height = canvas.height;
+              preview.getContext("2d").drawImage(canvas, 0, 0);
+              status.textContent = "Signed preview · Page " + page.pageNumber + " of " + doc.numPages;
+            });
+          });
+        }).catch(function () {
+          if (token === readyPreviewToken) status.textContent = "Could not render a preview. The signed PDF is still available to save.";
+        }).finally(function () {
+          if (task) task.destroy().catch(function () {});
+        });
       }
       $("donePreviewBtn").addEventListener("click", showInlinePreview);
       $("doneOpen").addEventListener("click", function () {
@@ -3067,11 +3048,11 @@
         });
       }
       document.addEventListener("click", function (ev) {
-        var el = ev.target && ev.target.closest ? ev.target.closest("#downloadBtn, #doneDownload, a[download], .result-link") : null;
+        var el = ev.target && ev.target.closest ? ev.target.closest("#doneDownload, #doneShare, a[download], .result-link") : null;
         if (!el) return;
         if (el.hasAttribute && el.hasAttribute("data-zipdl")) return; // the ZIP anchor's own click already counted
-        if (el.hasAttribute && el.hasAttribute("data-autodl")) return; // programmatic anchor fired by triggerDownload — the button click was already counted
-        if (el.id === "downloadBtn" || el.id === "doneDownload") {
+        if (el.id === "doneShare") return; // a share tap may be cancelled without saving
+        if (el.id === "doneDownload") {
           if (window.__dsSample) { hit("signed-sample"); hit("ref-" + SRC + "-sample"); }
           else { hit("signed-downloads"); hit("ref-" + SRC + "-signed"); }
         }
