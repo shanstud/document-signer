@@ -1,1 +1,162 @@
-<!-- placeholder -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Sign a PDF Without DocuSign | Document Signer</title>
+    <meta name="description" content="You don't need an account, a subscription or an upload to sign a PDF. Open it in your browser, place your signature, download the finished file — free, with no envelope counter. Plus the cases where you still need DocuSign." />
+    <link rel="canonical" href="https://documentsigner.online/sign-pdf-without-docusign/" />
+    <meta property="og:title" content="How to Sign a PDF Without DocuSign | Document Signer" />
+    <meta property="og:description" content="Sign a PDF in your browser: no account, no subscription, no upload, no envelope counter. Free and open source — with the cases where DocuSign is still the right tool." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://documentsigner.online/sign-pdf-without-docusign/" />
+    <meta property="og:image" content="https://documentsigner.online/icon-512.png" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="../icon-192.png" />
+    <style>
+      :root {
+        --bg: #f4f1ea; --surface: #fffdf8; --surface-2: #efe9dc;
+        --ink: #1c2430; --ink-soft: #4c5563; --line: #ddd5c3;
+        --pen: #1e40af; --pen-soft: #dbe4ff; --accent: #b45309;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14161a; --surface: #1e2126; --surface-2: #262a31;
+          --ink: #ece7db; --ink-soft: #a9b0bc; --line: #3a3f47;
+          --pen: #93b0ff; --pen-soft: #26355f; --accent: #f0b269;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+      .page { max-width: 880px; margin: 0 auto; padding: 28px 18px 70px; }
+      header.site { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+      header.site img { width: 44px; height: 44px; }
+      header.site .name { font-weight: 700; font-size: 18px; }
+      header.site a.home { margin-left: auto; color: var(--pen); font-weight: 600; text-decoration: none; font-size: 15px; }
+      .kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+      h1 { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.1; margin: 10px 0 12px; font-weight: 600; letter-spacing: -.01em; }
+      h2 { font-size: clamp(22px, 3.6vw, 29px); line-height: 1.18; margin: 40px 0 10px; font-weight: 600; }
+      h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 650; }
+      p, li { color: var(--ink-soft); line-height: 1.62; font-size: 16px; }
+      p.lede { font-size: 17.5px; max-width: 640px; }
+      a { color: var(--pen); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; padding: 11px 20px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15.5px;
+        text-decoration: none; line-height: 1.2; cursor: pointer;
+      }
+      .btn:hover { border-color: var(--ink-soft); }
+      .btn.primary { background: var(--pen); border-color: var(--pen); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #10182e; } }
+      .cta { margin: 26px 0 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .triage { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 16px 18px; margin: 20px 0 4px; }
+      .triage p { margin: 0 0 8px; font-size: 15.5px; color: var(--ink); }
+      .triage p:last-child { margin-bottom: 0; }
+      .honesty { font-size: 14px; line-height: 1.55; margin: 16px 0 0; max-width: 660px; }
+      ul.cannot { margin: 10px 0 0; padding-left: 20px; }
+      ul.cannot li { font-size: 15.5px; margin-bottom: 4px; color: var(--ink-soft); line-height: 1.55; }
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+      .steps .step, .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .steps .num { font-family: "Iowan Old Style", Georgia, serif; font-size: 26px; color: var(--accent); line-height: 1; }
+      .steps h3 { margin: 10px 0 6px; font-size: 16px; color: var(--ink); }
+      .steps p, .card p { margin: 0; font-size: 14.5px; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 18px; }
+      .card h3 { color: var(--ink); }
+      details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 16px; margin-top: 10px; }
+      summary { cursor: pointer; font-weight: 650; font-size: 15.5px; }
+      details p { margin: 8px 0 2px; font-size: 15px; }
+      .fineprint { font-size: 13px; color: var(--ink-soft); line-height: 1.6; margin-top: 26px; }
+      .promptbox {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; margin-top: 14px;
+      }
+      .promptbox code { display: block; font-size: 15px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; }
+      .promptbox .row { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+      .promptbox .copied { font-size: 13.5px; color: var(--ink-soft); }
+      table.ways { width: 100%; border-collapse: collapse; margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 14.5px; }
+      table.ways th, table.ways td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; color: var(--ink-soft); }
+      table.ways th { background: var(--surface-2); color: var(--ink); font-weight: 650; }
+      table.ways tr:last-child td { border-bottom: none; }
+      footer.site { margin-top: 54px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); text-align: center; line-height: 1.7; }
+      footer.site a { font-weight: 600; text-decoration: none; }
+      @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+    <header class="site">
+      <img src="../icon-512.png" alt="Document Signer shield logo" />
+      <span class="name">Document Signer</span>
+      <a class="home" href="../?ref=ds-without">Open the tool &rarr;</a>
+    </header>
+      <div class="kicker">How-to guide</div>
+      <h1 class="serif">How to sign a PDF without DocuSign</h1>
+      <p class="lede">If a document has landed in front of you and it only needs your signature, you don't need an account, a subscription or an upload to sign it. Your browser can do the whole job — your file never leaves your device. Here is how, in three steps — followed by the cases where you genuinely still need DocuSign.</p>
+      <p>Two facts before the steps. DocuSign's free account can sign your own documents too. And DocuSign Personal — $10/month billed annually, $15/month month-to-month — is priced for sending documents to other people: its 5-envelope monthly cap meters sending only, and documents you sign yourself don't count against it. This page is about the other case: a PDF you simply have as a file, and your own signature on it.</p>
+      <div class="triage">
+        <p><strong>Use this if:</strong> it's your own PDF, you are the only signer, and no audit trail is needed.</p>
+        <p><strong>Do NOT use this if:</strong> you need to send it to someone else to sign, you need proof of who signed, or someone sent it to you through DocuSign.</p>
+      </div>
+      <p><strong>Sent to you through DocuSign? Stop, and sign it there.</strong> If someone sent you a document through DocuSign, sign it inside DocuSign — that signing flow, and the tracked, audited record the sender is relying on, lives there. This page is only for a document you have as a file, where the only requirement is your signature on it.</p>
+      <p class="honesty"><strong>The honest limit:</strong> Document Signer places a visual signature only. It is not a certificate-backed digital signature, and it comes with no identity verification and no audit trail. The recipient of your signed document — a bank, a landlord, an employer, a court, or the other party to an agreement — may reject a visual signature, so check with them first.</p>
+      <div class="cta">
+        <a class="btn primary" href="../?ref=ds-without">Open the free signer</a>
+        <a class="btn" href="../sign-pdf/">Read the sign-a-PDF guide</a>
+      </div>
+
+      <h2 class="serif">Signing, step by step</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Add the document</h3><p>Drop in a PDF, or a photo of a paper document (PNG / JPG). It never leaves the device.</p></div>
+        <div class="step"><div class="num">2</div><h3>Sign &amp; fill</h3><p>Draw, type or photograph your signature, drag it onto the signature line, and add names, dates, ticks and text anywhere on the page.</p></div>
+        <div class="step"><div class="num">3</div><h3>Download the PDF</h3><p>Your signature and fields are embedded into a finished PDF, ready to email or pass on yourself — as many times as you like, with no envelope limit.</p></div>
+      </div>
+
+      <h2 class="serif">Why this works</h2>
+      <p>Document Signer doesn't have a document server at all. All of the processing happens in the page, in your browser: you pick a file, the page reads it locally, you place your signature, and the finished PDF is generated on your device and downloaded from it. No account, no upload, nothing to renew. That is also why there is no envelope limit — the 5-envelopes-a-month allowance on DocuSign's Personal plan meters documents <em>sent to other people</em>, and a tool that sends nothing has nothing to meter. The project is open source, so none of this is a promise you have to take on trust.</p>
+
+      <h2 class="serif">When you still need DocuSign</h2>
+      <p>Honestly: sometimes you do. Use a full e-signature service when the document has to be <strong>sent to other people</strong> for signature in a tracked flow, when you need a <strong>certified signature</strong>, an <strong>audit trail</strong> or <strong>identity verification</strong>, or when the other side has specifically asked for that flow and the record that comes with it. Document Signer does none of those things, and this page won't pretend otherwise. What it does is the remaining, very common case: <em>your</em> signature on <em>your</em> document, already in front of you.</p>
+
+      <h2 class="serif">Good to know — the honest limits</h2>
+      <div class="cards">
+        <div class="card"><h3>A visual signature</h3><p>Document Signer places a signature image on the page, like signing a printed sheet. It is not a certificate-backed digital signature and carries no identity verification or audit trail. For high-value or regulated documents, check whether your counterparty needs a certified e-signature service. And check with the recipient first: a bank, landlord, employer, court or the other party to an agreement may reject a visual signature.</p></div>
+        <div class="card"><h3>Sign on the spot</h3><p>You sign on the device in front of you — your own, or handed to the signer. There is no send-track-and-remind workflow for remote signers; that is what paid services are for.</p></div>
+        <div class="card"><h3>Free because it's local</h3><p>There are no plans and no per-document charges, because there is no account and no server doing the work — your browser does it. The project is open source under the MIT licence.</p></div>
+      </div>
+
+      <h2 class="serif">What this cannot do</h2>
+      <ul class="cannot">
+        <li>No sending documents to other people for signature</li>
+        <li>No tracking or reminders for signers</li>
+        <li>No audit trail</li>
+        <li>No identity verification</li>
+        <li>No templates, bulk sending or API</li>
+      </ul>
+
+      <h2 class="serif">Questions</h2>
+      <details><summary>Do I need to install anything or create an account?</summary><p>No. The signer runs in the browser tab you already have open. There is no account, no sign-up and nothing to install, on phone, tablet or computer.</p></details>
+      <details><summary>Can I sign on my phone?</summary><p>Yes — the signer works on phone, tablet and computer. You can draw your signature with a finger, type it, or use a photo of your handwritten signature.</p></details>
+      <details><summary>How many documents can I sign?</summary><p>As many as you like. There are no envelope limits — this tool sends nothing, so there is no sending counter on your own documents.</p></details>
+      <details><summary>Is this a certified digital signature?</summary><p>No. Document Signer places a visual signature, like signing a printed page. It is not a certificate-backed digital signature, and it provides no identity verification or audit trail. If your situation requires those, use a full e-signature service.</p></details>
+
+      <p class="honesty">Visual signature only — not certificate-backed, with no identity verification and no audit trail. The recipient of your document (a bank, landlord, employer, court or the other party to an agreement) may reject a visual signature, so check with them first.</p>
+      <div class="cta">
+        <a class="btn primary" href="../?ref=ds-without">Sign a PDF now — free</a>
+        <a class="btn" href="../docusign-alternative/">Why people switch for personal signing</a>
+      </div>
+      <p class="fineprint">Prices: DocuSign Personal, in US dollars, read from <a href="https://ecom.docusign.com/">DocuSign's own pricing page</a> in December 2026 — $10/month billed annually, $11/month on an annual plan billed monthly, $15/month month-to-month. Prices change; other plans and billing options exist and cost more. DocuSign is a trademark of DocuSign, Inc. Document Signer is an independent open-source project and is not affiliated with or endorsed by DocuSign, Inc.</p>
+    <footer class="site">
+      Document Signer — free and open source (MIT).<br />
+      Guides: <a href="../sign-pdf/">Sign a PDF</a> · <a href="../merge-pdf/">Merge PDF</a> · <a href="../split-pdf/">Split PDF</a> · <a href="../compress-pdf/">Compress PDF</a> · <a href="../mcp/">Document Signer for Claude</a> · <a href="../compare/">Document Signer vs DocuSign</a><br />
+      <a href="https://github.com/shanstud/document-signer/issues">Feedback — tell us what broke or what's missing</a> · <a href="../privacy/">Privacy &amp; terms</a>
+    </footer>
+    </div>
+  </body>
+</html>
